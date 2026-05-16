@@ -1,0 +1,180 @@
+// LactFlow — SaaS de embalagem para laticínio
+// Schema multi-tenant. Todas as tabelas operacionais escopam por tenantId.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TENANT (laticínio)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  cnpj      String?  @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users       User[]
+  products    Product[]
+  shifts      Shift[]
+  productions Production[]
+  reports     Report[]
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// USERS — vinculados ao Supabase Auth (authId = uuid do Supabase)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  OPERATOR
+  VIEWER
+}
+
+model User {
+  id        String   @id @default(cuid())
+  authId    String?  @unique // Supabase Auth user id
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  email     String   @unique
+  name      String
+  pin       String?  // PIN 4 dígitos para login operador no chão de fábrica
+  role      Role     @default(OPERATOR)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  productions Production[]
+  reports     Report[]
+
+  @@index([tenantId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PRODUCTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum MeasurementType {
+  PIECE            // contado por unidade (mussarela barra, mussarela lanche)
+  WEIGHT           // contado por peso em kg (meia cura, frescal, provolone, bola, palito cliente)
+  WEIGHT_PACKAGED  // peso embalado em pacotes fixos (palito, nozinho — 200/350/500g)
+}
+
+model Product {
+  id              String          @id @default(cuid())
+  tenantId        String
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name            String
+  slug            String
+  category        String?
+  measurementType MeasurementType
+  packageSizes    Int[]           @default([]) // gramas — só usado em WEIGHT_PACKAGED
+  active          Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  productionItems ProductionItem[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SHIFTS (turnos)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Shift {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name      String   // "Manhã", "Tarde", "Noite"
+  startsAt  String   // "06:00" (HH:mm)
+  endsAt    String   // "14:00"
+  active    Boolean  @default(true)
+
+  productions Production[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PRODUCTION — sessão aberta pelo operador
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Production {
+  id         String    @id @default(cuid())
+  tenantId   String
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  date       DateTime  @db.Date
+  shiftId    String?
+  shift      Shift?    @relation(fields: [shiftId], references: [id])
+  operatorId String
+  operator   User      @relation(fields: [operatorId], references: [id])
+  notes      String?
+  closedAt   DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  items ProductionItem[]
+
+  @@index([tenantId, date])
+  @@index([operatorId])
+}
+
+model ProductionItem {
+  id           String     @id @default(cuid())
+  productionId String
+  production   Production @relation(fields: [productionId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product    @relation(fields: [productId], references: [id])
+
+  // Preencher conforme measurementType do produto:
+  pieces       Int?                   // PIECE
+  weightKg     Decimal? @db.Decimal(10, 3) // WEIGHT
+  packageSize  Int?                   // WEIGHT_PACKAGED — gramas (200/350/500)
+  packageQty   Int?                   // WEIGHT_PACKAGED — quantos pacotes
+
+  batch        String?
+  expiresAt    DateTime?
+  createdAt    DateTime   @default(now())
+
+  @@index([productionId])
+  @@index([productId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REPORTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ReportType {
+  DAILY
+  WEEKLY
+  MONTHLY
+  ANNUAL
+  CUSTOM
+}
+
+model Report {
+  id          String     @id @default(cuid())
+  tenantId    String
+  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  type        ReportType
+  startDate   DateTime   @db.Date
+  endDate     DateTime   @db.Date
+  pdfUrl      String     // URL Supabase Storage
+  generatedById String?
+  generatedBy User?      @relation(fields: [generatedById], references: [id])
+  createdAt   DateTime   @default(now())
+
+  @@index([tenantId, type, startDate])
+}

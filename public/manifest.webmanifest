@@ -1,0 +1,14 @@
+{
+  "name": "LactFlow",
+  "short_name": "LactFlow",
+  "description": "Gestão de embalagem para laticínios",
+  "start_url": "/embalagem",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/favicon.ico", "sizes": "any", "type": "image/x-icon" }
+  ]
+}
