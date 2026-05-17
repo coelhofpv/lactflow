@@ -17,16 +17,16 @@ import { Label } from "@/components/ui/label";
 import type { ProductDef } from "@/lib/constants/products";
 import { fmtGrams, fmtKg } from "@/lib/format";
 import { createEntry } from "../actions";
-import { useOperator } from "./operator-provider";
 
 type Props = {
+  operatorName: string;
   product: ProductDef | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
-export function EntryDialog({ product, open, onOpenChange }: Props) {
-  const { operator } = useOperator();
+export function EntryDialog({ operatorName, product, open, onOpenChange }: Props) {
+  const operator = operatorName;
   const [pending, startTransition] = useTransition();
 
   // ─── State por tipo ──────────────────────────────────────────────────────
@@ -58,7 +58,6 @@ export function EntryDialog({ product, open, onOpenChange }: Props) {
         productSlug: product.slug,
         type: "PIECE",
         quantity,
-        operator,
       };
     } else if (product.type === "WEIGHT") {
       const kg = Number(weightKg.replace(",", "."));
@@ -67,7 +66,6 @@ export function EntryDialog({ product, open, onOpenChange }: Props) {
         productSlug: product.slug,
         type: "WEIGHT",
         weightKg: kg,
-        operator,
       };
     } else {
       if (!packageSize) return toast.error("Escolha o tamanho do pacote");
@@ -77,7 +75,6 @@ export function EntryDialog({ product, open, onOpenChange }: Props) {
         type: "WEIGHT_PACKAGED",
         packageSize,
         packageQty: quantity,
-        operator,
       };
     }
 

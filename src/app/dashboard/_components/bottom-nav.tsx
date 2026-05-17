@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, PackagePlus, FileText, Settings } from "lucide-react";
+import { LayoutDashboard, PackagePlus, FileText, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/embalagem", label: "Embalar", icon: PackagePlus },
   { href: "/dashboard/relatorios", label: "Relatórios", icon: FileText },
-  { href: "/dashboard/configuracoes", label: "Ajustes", icon: Settings, soon: true },
+  { href: "/dashboard/operadores", label: "Equipe", icon: Users },
 ];
 
 export function BottomNav() {
@@ -22,17 +22,14 @@ export function BottomNav() {
       <div className="mx-auto grid max-w-5xl grid-cols-4">
         {ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = pathname === item.href;
+          const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
           return (
             <Link
               key={item.href}
               href={item.href}
-              onClick={(e) => item.soon && e.preventDefault()}
-              aria-disabled={item.soon}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition-colors",
-                active ? "text-foreground" : "text-muted-foreground",
-                item.soon && "opacity-50"
+                active ? "text-foreground" : "text-muted-foreground"
               )}
             >
               <div

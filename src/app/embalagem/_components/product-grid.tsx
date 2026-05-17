@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PRODUCTS, type ProductDef, TYPE_LABEL } from "@/lib/constants/products";
 import { EntryDialog } from "./entry-dialog";
 
-export function ProductGrid() {
+export function ProductGrid({ operatorName }: { operatorName: string }) {
   const [selected, setSelected] = useState<ProductDef | null>(null);
 
   return (
@@ -16,6 +16,7 @@ export function ProductGrid() {
       </div>
 
       <EntryDialog
+        operatorName={operatorName}
         product={selected}
         open={!!selected}
         onOpenChange={(open) => !open && setSelected(null)}

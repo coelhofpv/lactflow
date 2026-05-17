@@ -1,6 +1,4 @@
-// LactFlow — SaaS de embalagem para laticínio
-// MVP: foco no fluxo do operador (ProductionEntry plano e rápido).
-// Models multi-tenant (Tenant/User/Shift/Report) ficam para a fase 2.
+// LactFlow — schema com auth de operador + auditoria
 
 generator client {
   provider = "prisma-client-js"
@@ -17,33 +15,85 @@ datasource db {
 // ─────────────────────────────────────────────────────────────────────────────
 
 enum MeasurementType {
-  PIECE            // por unidade        — mussarela barra, mussarela lanche
-  WEIGHT           // por peso em kg     — meia cura, frescal, provolone, bola/cabaça, palito cliente
-  WEIGHT_PACKAGED  // pacote fixo em g   — palito, nozinho (200 / 350 / 500g)
+  PIECE            // por unidade
+  WEIGHT           // peso em kg
+  WEIGHT_PACKAGED  // pacote fixo (200/350/500g)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PRODUCTION ENTRY — lançamento atômico do chão de fábrica
-// Denormalizado de propósito: cada linha guarda nome do produto e operador
-// para que relatórios históricos não quebrem se o cadastro mudar depois.
+// OPERATOR — usuário do chão de fábrica (login por PIN)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  OPERATOR
+  VIEWER
+}
+
+model Operator {
+  id        String   @id @default(cuid())
+  name      String   @unique           // "João Silva"
+  pinHash   String                     // bcrypt do PIN 4 dígitos
+  role      Role     @default(OPERATOR)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  entries ProductionEntry[]
+  events  AuditEvent[]
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PRODUCTION ENTRY
 // ─────────────────────────────────────────────────────────────────────────────
 
 model ProductionEntry {
   id          String          @id @default(cuid())
-  productSlug String          // "mussarela-barra", "palito", "nozinho"
-  productName String          // "Mussarela Barra" — snapshot do nome no momento
+  productSlug String
+  productName String
   type        MeasurementType
 
-  quantity    Int?            // PIECE — peças contadas
-  weightKg    Decimal?        @db.Decimal(10, 3) // WEIGHT e WEIGHT_PACKAGED (peso total derivado)
-  packageSize Int?            // WEIGHT_PACKAGED — 200, 350 ou 500 (gramas)
+  quantity    Int?
+  weightKg    Decimal?        @db.Decimal(10, 3)
+  packageSize Int?
 
-  operator    String          // nome ou identificador do operador (string livre por enquanto)
+  operator    String          // snapshot do nome (mantido para relatórios históricos)
+  operatorId  String?
+  operatorRef Operator?       @relation(fields: [operatorId], references: [id])
+
   notes       String?
-
   createdAt   DateTime        @default(now())
 
   @@index([createdAt])
   @@index([productSlug])
   @@index([operator])
+  @@index([operatorId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUDIT EVENT — log de eventos operacionais
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum AuditType {
+  LOGIN
+  LOGOUT
+  LOGIN_FAILED
+  ENTRY_CREATED
+  ENTRY_DELETED
+  OPERATOR_CREATED
+}
+
+model AuditEvent {
+  id         String    @id @default(cuid())
+  type       AuditType
+  operatorId String?
+  operator   Operator? @relation(fields: [operatorId], references: [id])
+  actor      String?   // nome do operador no momento (snapshot)
+  payload    Json?     // detalhes específicos do evento
+  ip         String?
+  createdAt  DateTime  @default(now())
+
+  @@index([type])
+  @@index([createdAt])
+  @@index([operatorId])
 }

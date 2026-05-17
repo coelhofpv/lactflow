@@ -4,12 +4,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { findProduct } from "@/lib/constants/products";
+import { getCurrentOperator } from "@/lib/auth/operator";
+import { logEvent } from "@/lib/audit";
 
 // ─── Schema de entrada ───────────────────────────────────────────────────────
 
 const baseSchema = z.object({
   productSlug: z.string().min(1),
-  operator: z.string().min(1, "Informe o operador").max(80),
   notes: z.string().max(280).optional(),
 });
 
@@ -40,6 +41,9 @@ export type ActionResult<T = unknown> =
 // ─── createEntry ─────────────────────────────────────────────────────────────
 
 export async function createEntry(input: CreateEntryInput): Promise<ActionResult<{ id: string }>> {
+  const session = await getCurrentOperator();
+  if (!session) return { ok: false, error: "Sessão expirada. Faça login novamente." };
+
   const parsed = entrySchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
@@ -77,13 +81,30 @@ export async function createEntry(input: CreateEntryInput): Promise<ActionResult
         quantity,
         weightKg,
         packageSize,
-        operator: data.operator.trim(),
+        operator: session.name,
+        operatorId: session.operatorId,
         notes: data.notes?.trim() || null,
       },
       select: { id: true },
     });
 
+    await logEvent({
+      type: "ENTRY_CREATED",
+      operatorId: session.operatorId,
+      actor: session.name,
+      payload: {
+        entryId: entry.id,
+        product: product.slug,
+        type: data.type,
+        quantity,
+        weightKg,
+        packageSize,
+      },
+    });
+
     revalidatePath("/embalagem");
+    revalidatePath("/dashboard");
+    revalidatePath("/tv");
     return { ok: true, data: entry };
   } catch (err) {
     console.error("[createEntry] ", err);
@@ -94,9 +115,32 @@ export async function createEntry(input: CreateEntryInput): Promise<ActionResult
 // ─── deleteEntry ─────────────────────────────────────────────────────────────
 
 export async function deleteEntry(id: string): Promise<ActionResult> {
+  const session = await getCurrentOperator();
+  if (!session) return { ok: false, error: "Sessão expirada." };
+
   try {
-    await db.productionEntry.delete({ where: { id } });
+    const entry = await db.productionEntry.delete({
+      where: { id },
+      select: { id: true, productName: true, type: true, quantity: true, weightKg: true, packageSize: true },
+    });
+
+    await logEvent({
+      type: "ENTRY_DELETED",
+      operatorId: session.operatorId,
+      actor: session.name,
+      payload: {
+        entryId: entry.id,
+        product: entry.productName,
+        type: entry.type,
+        quantity: entry.quantity,
+        weightKg: entry.weightKg ? Number(entry.weightKg) : null,
+        packageSize: entry.packageSize,
+      },
+    });
+
     revalidatePath("/embalagem");
+    revalidatePath("/dashboard");
+    revalidatePath("/tv");
     return { ok: true, data: null };
   } catch (err) {
     console.error("[deleteEntry] ", err);

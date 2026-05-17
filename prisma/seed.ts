@@ -1,30 +1,32 @@
 /**
  * Seed do LactFlow.
- *
- * No MVP, os 9 produtos vivem em `src/lib/constants/products.ts` (constantes)
- * — não há cadastro no banco. Este seed só verifica a conexão e deixa um
- * lançamento de demonstração opcional (descomente para popular).
+ * - Cria operador "Admin" com PIN 0000 se ainda não existir.
+ * - Não popula ProductionEntry (esses vêm do uso real).
  */
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const db = new PrismaClient();
 
 async function main() {
-  const count = await db.productionEntry.count();
-  console.log(`✓ Banco conectado. ${count} lançamentos existentes.`);
+  const existing = await db.operator.findUnique({ where: { name: "Admin" } });
 
-  // Descomente para popular um lançamento de demonstração:
-  // await db.productionEntry.create({
-  //   data: {
-  //     productSlug: "mussarela-barra",
-  //     productName: "Mussarela Barra",
-  //     type: "PIECE",
-  //     quantity: 120,
-  //     operator: "Demo",
-  //   },
-  // });
+  if (existing) {
+    console.log("✓ Operator 'Admin' já existe.");
+  } else {
+    const pinHash = await bcrypt.hash("0000", 10);
+    const op = await db.operator.create({
+      data: { name: "Admin", pinHash, role: "ADMIN" },
+      select: { id: true, name: true, role: true },
+    });
+    console.log(`✓ Operator criado: ${op.name} (${op.role})  PIN: 0000`);
+  }
 
-  console.log("\n✅ Seed concluído.");
+  const opCount = await db.operator.count();
+  const entryCount = await db.productionEntry.count();
+  console.log(`\n=== Estado atual ===`);
+  console.log(`Operadores ativos: ${opCount}`);
+  console.log(`ProductionEntry  : ${entryCount}`);
 }
 
 main()
@@ -32,6 +34,4 @@ main()
     console.error(e);
     process.exit(1);
   })
-  .finally(async () => {
-    await db.$disconnect();
-  });
+  .finally(() => db.$disconnect());
