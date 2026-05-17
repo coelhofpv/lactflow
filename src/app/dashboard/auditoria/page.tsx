@@ -12,6 +12,9 @@ import {
   PowerOff,
   ShieldOff,
   Timer,
+  Route,
+  Milk,
+  Droplets,
 } from "lucide-react";
 import type { AuditType } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -88,6 +91,36 @@ const TYPE_CONFIG: Record<AuditType, {
   OPERATOR_SESSIONS_REVOKED: {
     label: "Sessões revogadas",
     icon: <ShieldOff className="h-3.5 w-3.5" />,
+    tone: "text-amber-500 bg-amber-500/10",
+  },
+  LINHA_CREATED: {
+    label: "Linha criada",
+    icon: <Route className="h-3.5 w-3.5" />,
+    tone: "text-emerald-500 bg-emerald-500/10",
+  },
+  LINHA_UPDATED: {
+    label: "Linha editada",
+    icon: <Pencil className="h-3.5 w-3.5" />,
+    tone: "text-emerald-500 bg-emerald-500/10",
+  },
+  PRODUTOR_CREATED: {
+    label: "Produtor criado",
+    icon: <UserPlus className="h-3.5 w-3.5" />,
+    tone: "text-sky-500 bg-sky-500/10",
+  },
+  PRODUTOR_UPDATED: {
+    label: "Produtor editado",
+    icon: <Pencil className="h-3.5 w-3.5" />,
+    tone: "text-sky-500 bg-sky-500/10",
+  },
+  COLETA_UPSERTED: {
+    label: "Coleta",
+    icon: <Droplets className="h-3.5 w-3.5" />,
+    tone: "text-emerald-500 bg-emerald-500/10",
+  },
+  COLETA_DELETED: {
+    label: "Coleta removida",
+    icon: <Milk className="h-3.5 w-3.5" />,
     tone: "text-amber-500 bg-amber-500/10",
   },
 };

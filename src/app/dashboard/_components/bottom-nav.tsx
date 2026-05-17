@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, PackagePlus, FileText, Users } from "lucide-react";
+import { LayoutDashboard, PackagePlus, FileText, Milk } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/embalagem", label: "Embalar", icon: PackagePlus },
+  { href: "/coleta", label: "Coleta", icon: Milk },
   { href: "/dashboard/relatorios", label: "Relatórios", icon: FileText },
-  { href: "/dashboard/operadores", label: "Equipe", icon: Users },
 ];
 
 export function BottomNav() {

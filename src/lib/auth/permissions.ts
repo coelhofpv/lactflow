@@ -38,6 +38,21 @@ export function canPackage(role: Role): boolean {
   return role === "ADMIN" || role === "SUPERVISOR" || role === "OPERATOR";
 }
 
+/** Quem pode gerenciar linhas e produtores de coleta. */
+export function canManageColetaCatalog(role: Role): boolean {
+  return role === "ADMIN";
+}
+
+/** Quem pode registrar coletas no chão de fábrica. */
+export function canRegisterColeta(role: Role): boolean {
+  return role === "ADMIN" || role === "SUPERVISOR" || role === "OPERATOR";
+}
+
+/** Quem pode ver dashboards analíticos de coleta. */
+export function canViewColetaDashboard(role: Role): boolean {
+  return role === "ADMIN" || role === "SUPERVISOR";
+}
+
 export const ROLE_LABEL: Record<Role, string> = {
   ADMIN: "Admin",
   SUPERVISOR: "Supervisor",

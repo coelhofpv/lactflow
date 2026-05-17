@@ -61,6 +61,7 @@ model Operator {
   deactivatedByMe Operator[] @relation("OperatorDeactivatedBy")
 
   entries ProductionEntry[]
+  coletas Coleta[]            @relation("OperatorColetas")
   events  AuditEvent[]
 
   @@index([active])
@@ -98,6 +99,77 @@ model ProductionEntry {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// COLETA DE LEITE — Linhas / Produtores / Coletas
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Periodo {
+  MANHA
+  TARDE
+  NOITE
+}
+
+model Linha {
+  id        String   @id @default(cuid())
+  nome      String   @unique           // "Linha Cezinha"
+  motorista String?                    // nome livre (sem FK para Operator)
+  ativa     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  produtores Produtor[]
+  coletas    Coleta[]
+
+  @@index([ativa])
+}
+
+model Produtor {
+  id          String   @id @default(cuid())
+  nome        String
+  linhaId     String
+  linha       Linha    @relation(fields: [linhaId], references: [id])
+  ativo       Boolean  @default(true)
+  observacoes String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  coletas Coleta[]
+
+  @@unique([linhaId, nome])
+  @@index([linhaId])
+  @@index([ativo])
+}
+
+model Coleta {
+  id         String   @id @default(cuid())
+  // Idempotência futura (offline queue de coleta)
+  clientId   String?  @unique
+
+  produtorId String
+  produtor   Produtor @relation(fields: [produtorId], references: [id])
+  linhaId    String
+  linha      Linha    @relation(fields: [linhaId], references: [id])
+
+  litros     Decimal  @db.Decimal(10, 2)
+  data       DateTime @db.Date
+  periodo    Periodo
+  observacao String?
+
+  // Snapshot do nome + relação opcional com Operator
+  operator    String
+  operatorId  String?
+  operatorRef Operator? @relation("OperatorColetas", fields: [operatorId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  // Uma coleta por produtor/dia/período (upsert evita duplicidade)
+  @@unique([produtorId, data, periodo])
+  @@index([data])
+  @@index([linhaId, data])
+  @@index([produtorId, data])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // AUDIT EVENT — log de eventos operacionais
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -114,6 +186,12 @@ enum AuditType {
   OPERATOR_REACTIVATED
   OPERATOR_PIN_RESET
   OPERATOR_SESSIONS_REVOKED
+  LINHA_CREATED
+  LINHA_UPDATED
+  PRODUTOR_CREATED
+  PRODUTOR_UPDATED
+  COLETA_UPSERTED
+  COLETA_DELETED
 }
 
 model AuditEvent {

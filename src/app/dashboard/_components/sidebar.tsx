@@ -11,6 +11,8 @@ import {
   Tv,
   Settings,
   Activity,
+  Milk,
+  Route,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LogoutButton } from "./logout-button";
@@ -18,7 +20,14 @@ import { LogoutButton } from "./logout-button";
 const PRIMARY = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/embalagem", label: "Embalagem", icon: PackagePlus },
+  { href: "/coleta", label: "Coleta", icon: Milk },
   { href: "/dashboard/relatorios", label: "Relatórios", icon: FileText },
+];
+
+const COLETA = [
+  { href: "/dashboard/coleta", label: "Painel de coleta", icon: Milk },
+  { href: "/dashboard/linhas", label: "Linhas", icon: Route },
+  { href: "/dashboard/produtores", label: "Produtores", icon: Users },
 ];
 
 const MANAGEMENT = [
@@ -44,6 +53,7 @@ export function Sidebar({ operatorName }: { operatorName?: string }) {
 
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         <NavSection title="Operação" items={PRIMARY} pathname={pathname} />
+        <NavSection title="Coleta" items={COLETA} pathname={pathname} />
         <NavSection title="Gestão" items={MANAGEMENT} pathname={pathname} />
         <NavSection title="Display" items={DISPLAY} pathname={pathname} />
 
