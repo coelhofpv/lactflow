@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/embalagem", label: "Embalar", icon: PackagePlus },
-  { href: "/dashboard/relatorios", label: "Relatórios", icon: FileText, soon: true },
+  { href: "/dashboard/relatorios", label: "Relatórios", icon: FileText },
   { href: "/dashboard/configuracoes", label: "Ajustes", icon: Settings, soon: true },
 ];
 

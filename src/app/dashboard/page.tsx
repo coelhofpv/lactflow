@@ -7,11 +7,13 @@ import {
   getRecentActivity,
   getTopProducts,
 } from "./queries";
+import { getOperatorRanking } from "@/lib/reports/queries";
 import { StatCard } from "./_components/stat-card";
 import { ProductionChart } from "./_components/production-chart";
 import { TopProducts } from "./_components/top-products";
 import { Distribution } from "./_components/distribution";
 import { RecentActivity } from "./_components/recent-activity";
+import { OperatorRanking } from "./_components/operator-ranking";
 import { ChartSkeleton, ListSkeleton, StatsRowSkeleton } from "./_components/skeletons";
 import { fmtInt, fmtKg } from "@/lib/format";
 
@@ -45,9 +47,13 @@ export default function DashboardPage() {
           <TopProductsBlock />
         </Suspense>
         <Suspense fallback={<ListSkeleton />}>
-          <RecentActivityBlock />
+          <OperatorRankingBlock />
         </Suspense>
       </div>
+
+      <Suspense fallback={<ListSkeleton />}>
+        <RecentActivityBlock />
+      </Suspense>
     </div>
   );
 }
@@ -146,6 +152,11 @@ async function DistributionBlock() {
 async function RecentActivityBlock() {
   const entries = await getRecentActivity(8);
   return <RecentActivity entries={entries} />;
+}
+
+async function OperatorRankingBlock() {
+  const items = await getOperatorRanking(1, 8);
+  return <OperatorRanking items={items} />;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

@@ -2,6 +2,7 @@ import { Sidebar } from "./_components/sidebar";
 import { BottomNav } from "./_components/bottom-nav";
 import { DashboardHeader } from "./_components/header";
 import { MobileFab } from "./_components/fab";
+import { RealtimeRefresher } from "./_components/realtime-refresher";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -13,6 +14,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
       <BottomNav />
       <MobileFab />
+      <RealtimeRefresher />
     </div>
   );
 }

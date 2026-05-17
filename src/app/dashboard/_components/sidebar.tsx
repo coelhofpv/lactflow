@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/embalagem", label: "Embalagem", icon: PackagePlus },
+  { href: "/dashboard/relatorios", label: "Relatórios", icon: FileText },
   { href: "/dashboard/produtos", label: "Produtos", icon: Boxes, soon: true },
-  { href: "/dashboard/relatorios", label: "Relatórios", icon: FileText, soon: true },
   { href: "/dashboard/configuracoes", label: "Configurações", icon: Settings, soon: true },
 ];
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Activity } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LiveIndicator } from "./live-indicator";
 
 export function DashboardHeader() {
   return (
@@ -17,10 +18,7 @@ export function DashboardHeader() {
       <div className="hidden md:block" />
 
       <div className="flex items-center gap-2">
-        <div className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground md:flex">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-          <span>Online</span>
-        </div>
+        <LiveIndicator />
         <ThemeToggle />
       </div>
     </header>
