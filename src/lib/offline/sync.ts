@@ -20,6 +20,7 @@ export type SyncResult = {
   succeeded: number;
   failed: number;
   remaining: number;
+  sessionExpired: boolean;
 };
 
 /**
@@ -29,13 +30,14 @@ export type SyncResult = {
  */
 export async function syncQueue(): Promise<SyncResult> {
   if (inFlight) {
-    return { attempted: 0, succeeded: 0, failed: 0, remaining: await currentRemaining() };
+    return { attempted: 0, succeeded: 0, failed: 0, remaining: await currentRemaining(), sessionExpired: false };
   }
   inFlight = true;
 
   let succeeded = 0;
   let failed = 0;
   let attempted = 0;
+  let sessionExpired = false;
 
   try {
     const items = await listPending();
@@ -44,11 +46,19 @@ export async function syncQueue(): Promise<SyncResult> {
       attempted++;
       await updateEntry(item.clientId, { status: "syncing" });
 
-      const ok = await trySend(item);
-      if (ok) {
+      const result = await trySend(item);
+      if (result.ok) {
         await removeEntry(item.clientId);
         succeeded++;
       } else {
+        if (result.sessionExpired) {
+          sessionExpired = true;
+          // Volta para pending (não conta tentativa — usuário precisa relogar)
+          await updateEntry(item.clientId, { status: "pending", lastError: "Sessão expirada" });
+          // Aborta o restante — sem sessão nada vai sincronizar
+          failed++;
+          break;
+        }
         const newAttempts = item.attempts + 1;
         await updateEntry(item.clientId, {
           status: newAttempts >= MAX_ATTEMPTS ? "error" : "pending",
@@ -69,16 +79,19 @@ export async function syncQueue(): Promise<SyncResult> {
     succeeded,
     failed,
     remaining: await currentRemaining(),
+    sessionExpired,
   };
 }
 
-async function trySend(item: PendingEntry): Promise<boolean> {
+type SendResult = { ok: true } | { ok: false; sessionExpired: boolean };
+
+async function trySend(item: PendingEntry): Promise<SendResult> {
   try {
     let payload: Parameters<typeof createEntry>[0];
 
     switch (item.type) {
       case "PIECE":
-        if (!item.quantity || item.quantity <= 0) return false;
+        if (!item.quantity || item.quantity <= 0) return { ok: false, sessionExpired: false };
         payload = {
           productSlug: item.productSlug,
           type: "PIECE",
@@ -87,7 +100,7 @@ async function trySend(item: PendingEntry): Promise<boolean> {
         };
         break;
       case "WEIGHT":
-        if (!item.weightKg || item.weightKg <= 0) return false;
+        if (!item.weightKg || item.weightKg <= 0) return { ok: false, sessionExpired: false };
         payload = {
           productSlug: item.productSlug,
           type: "WEIGHT",
@@ -96,7 +109,7 @@ async function trySend(item: PendingEntry): Promise<boolean> {
         };
         break;
       case "WEIGHT_PACKAGED":
-        if (!item.packageSize || !item.quantity) return false;
+        if (!item.packageSize || !item.quantity) return { ok: false, sessionExpired: false };
         payload = {
           productSlug: item.productSlug,
           type: "WEIGHT_PACKAGED",
@@ -109,17 +122,21 @@ async function trySend(item: PendingEntry): Promise<boolean> {
 
     const res = await createEntry(payload);
     if (!res.ok) {
+      const sessionExpired = /sess[ãa]o expirad/i.test(res.error);
       // erros de validação / produto inválido → não vale retry indefinido
-      const fatal = /inv[áa]lid|desconhec|expirad/i.test(res.error);
-      await updateEntry(item.clientId, { lastError: res.error, attempts: fatal ? MAX_ATTEMPTS : item.attempts });
-      return false;
+      const fatal = !sessionExpired && /inv[áa]lid|desconhec/i.test(res.error);
+      await updateEntry(item.clientId, {
+        lastError: res.error,
+        attempts: fatal ? MAX_ATTEMPTS : item.attempts,
+      });
+      return { ok: false, sessionExpired };
     }
-    return true;
+    return { ok: true };
   } catch (err) {
     await updateEntry(item.clientId, {
       lastError: err instanceof Error ? err.message : String(err),
     });
-    return false;
+    return { ok: false, sessionExpired: false };
   }
 }
 

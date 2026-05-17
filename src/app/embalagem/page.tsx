@@ -7,6 +7,7 @@ import { SessionBar } from "./_components/session-bar";
 import { TodaySummary } from "./_components/today-summary";
 import { ProductGrid } from "./_components/product-grid";
 import { RecentEntries } from "./_components/recent-entries";
+import { PendingEntries } from "./_components/pending-entries";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +65,8 @@ export default async function EmbalagemPage() {
           </div>
           <ProductGrid operatorName={session.name} />
         </section>
+
+        <PendingEntries />
 
         <section aria-labelledby="recentes-heading" className="pt-2">
           <div className="mb-3 flex items-end justify-between">

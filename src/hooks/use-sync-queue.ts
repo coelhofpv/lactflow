@@ -28,7 +28,19 @@ export function useSyncQueue() {
     setStatus("syncing");
     try {
       const res = await syncQueue();
-      if (!silent && (res.succeeded > 0 || res.failed > 0)) {
+
+      if (res.sessionExpired) {
+        toast.error("Sessão expirada", {
+          description: "Faça login novamente para sincronizar os lançamentos pendentes.",
+          duration: 8000,
+          action: {
+            label: "Entrar",
+            onClick: () => {
+              window.location.href = "/login?next=/embalagem";
+            },
+          },
+        });
+      } else if (!silent && (res.succeeded > 0 || res.failed > 0)) {
         if (res.succeeded > 0) {
           toast.success(`${res.succeeded} ${res.succeeded === 1 ? "lançamento sincronizado" : "lançamentos sincronizados"}`);
         }
