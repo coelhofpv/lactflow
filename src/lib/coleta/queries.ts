@@ -136,6 +136,125 @@ export async function getProdutoresRanking(days = 7, limit = 10): Promise<Produt
   });
 }
 
+// ─── Ranking por linha em período arbitrário ─────────────────────────────────
+
+export async function getLinhasRankingPeriodo(period: "hoje" | "semana" | "mes"): Promise<LinhaRanking[]> {
+  const start =
+    period === "hoje"
+      ? startOfDay(new Date())
+      : period === "semana"
+      ? startOfDay(subDays(new Date(), 6))
+      : startOfMonth(new Date());
+
+  const grouped = await db.coleta.groupBy({
+    by: ["linhaId"],
+    where: { data: { gte: start } },
+    _sum: { litros: true },
+    _count: true,
+  });
+  const linhas = await db.linha.findMany({
+    where: { id: { in: grouped.map((g) => g.linhaId) } },
+    select: { id: true, nome: true, motorista: true },
+  });
+  return grouped
+    .map((g) => {
+      const l = linhas.find((x) => x.id === g.linhaId);
+      return {
+        id: g.linhaId,
+        nome: l?.nome ?? "(removida)",
+        motorista: l?.motorista ?? null,
+        litros: dec(g._sum.litros),
+        coletas: g._count,
+      } satisfies LinhaRanking;
+    })
+    .sort((a, b) => b.litros - a.litros);
+}
+
+// ─── Visão consolidada por linha (cards) ─────────────────────────────────────
+
+export type LinhaConsolidado = {
+  id: string;
+  nome: string;
+  motorista: string | null;
+  ativa: boolean;
+  produtoresAtivos: number;
+  produtoresQueEntregaramHoje: number;
+  cobertura: number;        // % produtores ativos que entregaram hoje
+  litrosHoje: number;
+  litrosSemana: number;
+  litrosMes: number;
+  spark: number[];          // litros últimos 7 dias (incluindo hoje)
+};
+
+export async function getLinhasConsolidado(): Promise<LinhaConsolidado[]> {
+  const today = startOfDay(new Date());
+  const weekStart = startOfDay(subDays(new Date(), 6));
+  const monthStart = startOfMonth(new Date());
+
+  const [linhas, hoje, semana, mes, coletasHoje, semanaEntries] = await Promise.all([
+    db.linha.findMany({
+      orderBy: [{ ativa: "desc" }, { nome: "asc" }],
+      include: { _count: { select: { produtores: { where: { ativo: true } } } } },
+    }),
+    db.coleta.groupBy({ by: ["linhaId"], where: { data: { gte: today } }, _sum: { litros: true } }),
+    db.coleta.groupBy({ by: ["linhaId"], where: { data: { gte: weekStart } }, _sum: { litros: true } }),
+    db.coleta.groupBy({ by: ["linhaId"], where: { data: { gte: monthStart } }, _sum: { litros: true } }),
+    // Quem entregou hoje (distinct produtor por linha)
+    db.coleta.findMany({
+      where: { data: { gte: today } },
+      select: { linhaId: true, produtorId: true },
+      distinct: ["linhaId", "produtorId"],
+    }),
+    // Para sparkline 7d por linha
+    db.coleta.findMany({
+      where: { data: { gte: weekStart } },
+      select: { linhaId: true, data: true, litros: true },
+    }),
+  ]);
+
+  const litrosBy = (rows: typeof hoje) => new Map(rows.map((r) => [r.linhaId, dec(r._sum.litros)]));
+  const mHoje = litrosBy(hoje);
+  const mSemana = litrosBy(semana);
+  const mMes = litrosBy(mes);
+
+  const entregaramHojePorLinha = new Map<string, Set<string>>();
+  for (const c of coletasHoje) {
+    if (!entregaramHojePorLinha.has(c.linhaId)) entregaramHojePorLinha.set(c.linhaId, new Set());
+    entregaramHojePorLinha.get(c.linhaId)!.add(c.produtorId);
+  }
+
+  // Sparkline: 7 buckets (idx 0 = 6 dias atrás, idx 6 = hoje)
+  const sparkBy = new Map<string, number[]>();
+  const dayMs = 86_400_000;
+  const todayKey = today.getTime();
+  for (const e of semanaEntries) {
+    const dayKey = startOfDay(new Date(e.data)).getTime();
+    const idx = 6 - Math.floor((todayKey - dayKey) / dayMs);
+    if (idx < 0 || idx > 6) continue;
+    if (!sparkBy.has(e.linhaId)) sparkBy.set(e.linhaId, new Array(7).fill(0));
+    sparkBy.get(e.linhaId)![idx] += dec(e.litros);
+  }
+
+  return linhas.map((l) => {
+    const ativos = l._count.produtores;
+    const entregaram = entregaramHojePorLinha.get(l.id)?.size ?? 0;
+    const cobertura = ativos > 0 ? Math.round((entregaram / ativos) * 100) : 0;
+    return {
+      id: l.id,
+      nome: l.nome,
+      motorista: l.motorista,
+      ativa: l.ativa,
+      produtoresAtivos: ativos,
+      produtoresQueEntregaramHoje: entregaram,
+      cobertura,
+      litrosHoje: mHoje.get(l.id) ?? 0,
+      litrosSemana: mSemana.get(l.id) ?? 0,
+      litrosMes: mMes.get(l.id) ?? 0,
+      spark: sparkBy.get(l.id) ?? new Array(7).fill(0),
+    };
+  });
+}
+
 // ─── Ranking motoristas (mês) ────────────────────────────────────────────────
 
 export type MotoristaRanking = {
