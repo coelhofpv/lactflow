@@ -18,20 +18,33 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = token && secret ? await verifySessionToken(token, secret) : null;
 
+  const isProtected = PROTECTED.some((rx) => rx.test(pathname));
+  const isPublicOnly = PUBLIC_ONLY.some((rx) => rx.test(pathname));
+
+  // Log curto só pras rotas que importam (não polui com /_next/static)
+  if (isProtected || isPublicOnly) {
+    console.log("[mw]", request.method, pathname, {
+      hasCookie: !!token,
+      sessionValid: !!session,
+    });
+  }
+
   // /login → se já logado, manda pro destino (?next= ou /embalagem)
-  if (PUBLIC_ONLY.some((rx) => rx.test(pathname)) && session) {
+  if (isPublicOnly && session) {
     const url = request.nextUrl.clone();
     const next = request.nextUrl.searchParams.get("next");
-    url.pathname = next && next.startsWith("/") ? next : "/embalagem";
+    url.pathname = next && next.startsWith("/") && !next.startsWith("//") ? next : "/embalagem";
     url.search = "";
+    console.log("[mw] já logado, redirecionando para", url.pathname);
     return NextResponse.redirect(url);
   }
 
   // Rotas protegidas exigem sessão
-  if (PROTECTED.some((rx) => rx.test(pathname)) && !session) {
+  if (isProtected && !session) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(pathname)}`;
+    console.log("[mw] sem sessão, redirecionando para /login");
     return NextResponse.redirect(url);
   }
 

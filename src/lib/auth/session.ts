@@ -28,10 +28,14 @@ export async function createSessionToken(payload: Omit<SessionPayload, "iat">) {
 
 export async function setSessionCookie(token: string) {
   const store = await cookies();
+  // `secure: true` exige HTTPS. Em deploys internos via IP local
+  // (LAN da fábrica) o LactFlow roda em HTTP — opt-in explícito via
+  // SESSION_COOKIE_SECURE=1 quando estiver atrás de HTTPS.
+  const secure = process.env.SESSION_COOKIE_SECURE === "1";
   store.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure,
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });

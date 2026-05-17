@@ -111,6 +111,7 @@ export async function loginWithPin(operatorId: string, pin: string): Promise<Log
 
   const ip = await readIp();
   const rateKey = `${operatorId}:${ip ?? "unknown"}`;
+  console.log("[auth] login attempt", { operatorId, ip });
 
   // Pre-check rate limit
   const pre = checkRateLimit(rateKey);
@@ -170,6 +171,12 @@ export async function loginWithPin(operatorId: string, pin: string): Promise<Log
   });
   await setSessionCookie(token);
   await logEvent({ type: "LOGIN", operatorId: op.id, actor: op.name, ip });
+  console.log("[auth] login success", {
+    operatorId: op.id,
+    name: op.name,
+    role: op.role,
+    cookieSecure: process.env.SESSION_COOKIE_SECURE === "1",
+  });
 
   return { ok: true, operator: { id: op.id, name: op.name, role: op.role as Role } };
 }

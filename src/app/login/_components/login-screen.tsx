@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,9 +23,10 @@ const ACCENTS = [
 type Props = { operators: OperatorPublic[] };
 
 export function LoginScreen({ operators }: Props) {
-  const router = useRouter();
   const search = useSearchParams();
-  const next = search.get("next") ?? "/embalagem";
+  // Sanitiza: apenas paths internos (impede ?next=http://attacker.com)
+  const nextRaw = search.get("next");
+  const next = nextRaw && nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/embalagem";
 
   const [selected, setSelected] = useState<OperatorPublic | null>(null);
   const [pin, setPin] = useState("");
@@ -38,8 +39,13 @@ export function LoginScreen({ operators }: Props) {
       const res = await loginAction(selected.id, pin);
       if (res.ok) {
         toast.success(`Olá, ${res.operator.name}`);
-        router.replace(next);
-        router.refresh();
+        // Full page navigation — garante que o navegador inclua o cookie
+        // recém-setado e que o middleware veja a sessão. Evita race com
+        // router.refresh() em mobile (especialmente em PWA com SW).
+        if (typeof window !== "undefined") {
+          console.log("[login] sucesso, redirecionando para", next);
+          window.location.assign(next);
+        }
       } else {
         toast.error(res.error);
         setPin("");

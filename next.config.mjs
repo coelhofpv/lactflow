@@ -21,10 +21,19 @@ const withPWA = withPWAInit({
   workboxOptions: {
     disableDevLogs: true,
     runtimeCaching: [
+      // 0) Auth/login — SEMPRE rede. Cachear /login causa loop de
+      //    login no PWA: SW serve /login do cache depois que o cookie
+      //    foi setado e a rede já estava prontamente disponível.
+      {
+        urlPattern: ({ url }) => url.pathname === "/login",
+        handler: "NetworkOnly",
+      },
       // 1) HTML pages: NetworkFirst com fallback p/ cache
       {
         urlPattern: ({ request, url }) =>
-          request.mode === "navigate" && !url.pathname.startsWith("/api"),
+          request.mode === "navigate" &&
+          !url.pathname.startsWith("/api") &&
+          url.pathname !== "/login",
         handler: "NetworkFirst",
         options: {
           cacheName: "lf-pages",
