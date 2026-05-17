@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { Minus, Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { nanoid } from "nanoid";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +18,8 @@ import { Label } from "@/components/ui/label";
 import type { ProductDef } from "@/lib/constants/products";
 import { fmtGrams, fmtKg } from "@/lib/format";
 import { createEntry } from "../actions";
+import { enqueueEntry } from "@/lib/offline/queue";
+import { useNetworkStatus } from "@/hooks/use-network-status";
 
 type Props = {
   operatorName: string;
@@ -27,6 +30,7 @@ type Props = {
 
 export function EntryDialog({ operatorName, product, open, onOpenChange }: Props) {
   const operator = operatorName;
+  const online = useNetworkStatus();
   const [pending, startTransition] = useTransition();
 
   // ─── State por tipo ──────────────────────────────────────────────────────
@@ -50,23 +54,28 @@ export function EntryDialog({ operatorName, product, open, onOpenChange }: Props
       return;
     }
 
+    // clientId é o ÚNICO id de cada lançamento — vale tanto online quanto offline
+    const clientId = nanoid();
     let payload: Parameters<typeof createEntry>[0];
+    let summary: string;
+    let snapshot: {
+      type: "PIECE" | "WEIGHT" | "WEIGHT_PACKAGED";
+      quantity: number | null;
+      weightKg: number | null;
+      packageSize: number | null;
+    };
 
     if (product.type === "PIECE") {
       if (quantity < 1) return toast.error("Quantidade deve ser ≥ 1");
-      payload = {
-        productSlug: product.slug,
-        type: "PIECE",
-        quantity,
-      };
+      payload = { productSlug: product.slug, type: "PIECE", quantity, clientId };
+      summary = `${quantity} peças • ${operator}`;
+      snapshot = { type: "PIECE", quantity, weightKg: null, packageSize: null };
     } else if (product.type === "WEIGHT") {
       const kg = Number(weightKg.replace(",", "."));
       if (!Number.isFinite(kg) || kg <= 0) return toast.error("Peso inválido");
-      payload = {
-        productSlug: product.slug,
-        type: "WEIGHT",
-        weightKg: kg,
-      };
+      payload = { productSlug: product.slug, type: "WEIGHT", weightKg: kg, clientId };
+      summary = `${weightKg} kg • ${operator}`;
+      snapshot = { type: "WEIGHT", quantity: null, weightKg: kg, packageSize: null };
     } else {
       if (!packageSize) return toast.error("Escolha o tamanho do pacote");
       if (quantity < 1) return toast.error("Quantidade de pacotes deve ser ≥ 1");
@@ -75,25 +84,68 @@ export function EntryDialog({ operatorName, product, open, onOpenChange }: Props
         type: "WEIGHT_PACKAGED",
         packageSize,
         packageQty: quantity,
+        clientId,
+      };
+      summary = `${quantity}× ${packageSize}g = ${fmtKg((packageSize * quantity) / 1000)} • ${operator}`;
+      snapshot = {
+        type: "WEIGHT_PACKAGED",
+        quantity,
+        weightKg: (packageSize * quantity) / 1000,
+        packageSize,
       };
     }
 
     startTransition(async () => {
-      const res = await createEntry(payload);
-      if (res.ok) {
-        toast.success(`${product.name} registrado`, {
-          description:
-            product.type === "PIECE"
-              ? `${quantity} peças • ${operator}`
-              : product.type === "WEIGHT"
-              ? `${weightKg} kg • ${operator}`
-              : `${quantity}× ${packageSize}g = ${fmtKg((packageSize! * quantity) / 1000)} • ${operator}`,
+      // Modo offline: vai direto pra fila e fecha o dialog
+      if (!online) {
+        await enqueueOffline(clientId, snapshot);
+        toast.success(`Salvo offline · ${product.name}`, {
+          description: `${summary} — sincroniza quando voltar a rede.`,
         });
         onOpenChange(false);
-      } else {
+        window.dispatchEvent(new CustomEvent("lactflow:sync"));
+        return;
+      }
+
+      // Modo online: tenta direto. Se rede falhar no meio do submit, enfileira.
+      try {
+        const res = await createEntry(payload);
+        if (res.ok) {
+          toast.success(`${product.name} registrado`, { description: summary });
+          onOpenChange(false);
+          return;
+        }
         toast.error(res.error);
+      } catch (err) {
+        // Falha de rede no meio do submit (Server Action sem resposta) — fila local
+        await enqueueOffline(clientId, snapshot);
+        toast.warning(`Sem conexão · ${product.name} salvo`, {
+          description: `${summary} — vai sincronizar automaticamente.`,
+        });
+        onOpenChange(false);
+        window.dispatchEvent(new CustomEvent("lactflow:sync"));
+        console.error("[entry] enqueued após erro de rede:", err);
       }
     });
+
+    async function enqueueOffline(
+      cid: string,
+      snap: { type: "PIECE" | "WEIGHT" | "WEIGHT_PACKAGED"; quantity: number | null; weightKg: number | null; packageSize: number | null }
+    ) {
+      await enqueueEntry({
+        clientId: cid,
+        productSlug: product!.slug,
+        productName: product!.name,
+        type: snap.type,
+        quantity: snap.quantity,
+        weightKg: snap.weightKg,
+        packageSize: snap.packageSize,
+        operator,
+        createdAt: Date.now(),
+        attempts: 0,
+        status: "pending",
+      });
+    }
   };
 
   return (

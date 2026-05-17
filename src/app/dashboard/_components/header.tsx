@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Activity } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { LiveIndicator } from "./live-indicator";
+import { SyncStatus } from "@/components/sync-status";
 import { LogoutButton } from "./logout-button";
 
 export function DashboardHeader({ operatorName }: { operatorName?: string }) {
@@ -25,7 +25,7 @@ export function DashboardHeader({ operatorName }: { operatorName?: string }) {
       </div>
 
       <div className="flex items-center gap-1.5">
-        <LiveIndicator />
+        <SyncStatus />
         <ThemeToggle />
         <LogoutButton variant="icon" />
       </div>

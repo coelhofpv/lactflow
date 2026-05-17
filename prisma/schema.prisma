@@ -49,6 +49,10 @@ model Operator {
 
 model ProductionEntry {
   id          String          @id @default(cuid())
+  // Idempotência: id gerado pelo client offline. Mesmo clientId
+  // resulta em no-op no replay da queue (evita duplicidade).
+  clientId    String?         @unique
+
   productSlug String
   productName String
   type        MeasurementType
@@ -57,7 +61,7 @@ model ProductionEntry {
   weightKg    Decimal?        @db.Decimal(10, 3)
   packageSize Int?
 
-  operator    String          // snapshot do nome (mantido para relatórios históricos)
+  operator    String          // snapshot do nome
   operatorId  String?
   operatorRef Operator?       @relation(fields: [operatorId], references: [id])
 

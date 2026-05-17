@@ -38,3 +38,12 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# next-pwa — gerados em cada build (hashes mudam)
+/public/sw.js
+/public/sw.js.map
+/public/workbox-*.js
+/public/workbox-*.js.map
+/public/swe-worker-*.js
+/public/swe-worker-*.js.map
+/public/fallback-*.js

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, LayoutDashboard } from "lucide-react";
 import { listRecentEntries, getTodayTotals } from "./actions";
 import { requireOperator } from "@/lib/auth/operator";
+import { SyncStatus } from "@/components/sync-status";
 import { SessionBar } from "./_components/session-bar";
 import { TodaySummary } from "./_components/today-summary";
 import { ProductGrid } from "./_components/product-grid";
@@ -43,7 +44,15 @@ export default async function EmbalagemPage() {
 
       {/* ── Conteúdo ──────────────────────────────────────────────────────── */}
       <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
-        <SessionBar operator={{ name: session.name, role: session.role }} />
+        <div className="flex items-center justify-between gap-3">
+          <SessionBar operator={{ name: session.name, role: session.role }} />
+        </div>
+        <div className="flex items-center justify-between rounded-xl border border-border bg-card/60 px-4 py-2.5">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
+            Status
+          </span>
+          <SyncStatus />
+        </div>
         <TodaySummary {...totals} />
 
         <section aria-labelledby="produtos-heading">

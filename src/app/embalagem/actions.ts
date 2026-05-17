@@ -12,6 +12,7 @@ import { logEvent } from "@/lib/audit";
 const baseSchema = z.object({
   productSlug: z.string().min(1),
   notes: z.string().max(280).optional(),
+  clientId: z.string().min(8).max(40).optional(),  // idempotência offline
 });
 
 const pieceSchema = baseSchema.extend({
@@ -54,6 +55,17 @@ export async function createEntry(input: CreateEntryInput): Promise<ActionResult
   if (!product) return { ok: false, error: "Produto desconhecido" };
   if (product.type !== data.type) return { ok: false, error: "Tipo de medida não confere" };
 
+  // Idempotência: se já existe entry com mesmo clientId, no-op
+  if (data.clientId) {
+    const existing = await db.productionEntry.findUnique({
+      where: { clientId: data.clientId },
+      select: { id: true },
+    });
+    if (existing) {
+      return { ok: true, data: existing };
+    }
+  }
+
   try {
     let weightKg: number | null = null;
     let quantity: number | null = null;
@@ -75,6 +87,7 @@ export async function createEntry(input: CreateEntryInput): Promise<ActionResult
 
     const entry = await db.productionEntry.create({
       data: {
+        clientId: data.clientId ?? null,
         productSlug: product.slug,
         productName: product.name,
         type: data.type,
@@ -107,9 +120,24 @@ export async function createEntry(input: CreateEntryInput): Promise<ActionResult
     revalidatePath("/tv");
     return { ok: true, data: entry };
   } catch (err) {
+    // Race do replay: dois clients enviaram o mesmo clientId simultaneamente.
+    // O segundo bate em Unique constraint — tratamos como no-op idempotente.
+    if (data.clientId && isPrismaUniqueError(err)) {
+      const existing = await db.productionEntry.findUnique({
+        where: { clientId: data.clientId },
+        select: { id: true },
+      });
+      if (existing) return { ok: true, data: existing };
+    }
     console.error("[createEntry] ", err);
     return { ok: false, error: "Falha ao salvar. Tente novamente." };
   }
+}
+
+function isPrismaUniqueError(e: unknown): boolean {
+  if (typeof e !== "object" || e === null) return false;
+  const code = (e as { code?: string }).code;
+  return code === "P2002";
 }
 
 // ─── deleteEntry ─────────────────────────────────────────────────────────────
