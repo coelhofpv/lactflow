@@ -20,26 +20,31 @@ export function PendingEntries() {
   const { online, status, sync } = useSyncQueue();
   const [items, setItems] = useState<PendingEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [removing, startRemove] = useTransition();
 
   const refresh = useCallback(async () => {
+    if (typeof window === "undefined") return;
     try {
       setItems(await listPending());
-    } catch {
-      // IDB indisponível
+    } catch (err) {
+      // IDB indisponível (Safari modo privado, embedded browsers etc)
+      console.warn("[pending-entries] listPending falhou:", err);
     } finally {
       setLoaded(true);
     }
   }, []);
 
   useEffect(() => {
+    setMounted(true);
     refresh();
     const onSync = () => refresh();
     window.addEventListener(SYNC_EVENT, onSync);
     return () => window.removeEventListener(SYNC_EVENT, onSync);
   }, [refresh]);
 
-  if (!loaded || items.length === 0) return null;
+  // Não renderiza nada no SSR/primeiro paint — evita hydration mismatch
+  if (!mounted || !loaded || items.length === 0) return null;
 
   const handleDiscard = (clientId: string, name: string) => {
     if (!confirm(`Descartar lançamento de "${name}"? Esta ação não pode ser desfeita.`)) return;

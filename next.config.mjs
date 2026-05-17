@@ -20,6 +20,12 @@ const withPWA = withPWAInit({
   aggressiveFrontEndNavCaching: true,
   workboxOptions: {
     disableDevLogs: true,
+    // Mata SW antigo + caches obsoletos automaticamente quando o app
+    // atualiza — evita "client-side exception" por JS legado em mobile
+    // com PWA instalado de versões antigas.
+    skipWaiting: true,
+    clientsClaim: true,
+    cleanupOutdatedCaches: true,
     runtimeCaching: [
       // 0) Auth/login — SEMPRE rede. Cachear /login causa loop de
       //    login no PWA: SW serve /login do cache depois que o cookie
