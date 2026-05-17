@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { redirect } from "next/navigation";
 import {
   LogIn,
   LogOut,
@@ -6,8 +6,17 @@ import {
   Plus as PlusIcon,
   Trash2,
   UserPlus,
+  Pencil,
+  KeyRound,
+  Power,
+  PowerOff,
+  ShieldOff,
+  Timer,
 } from "lucide-react";
 import type { AuditType } from "@prisma/client";
+import { db } from "@/lib/db";
+import { requireOperator } from "@/lib/auth/operator";
+import { canViewAudit } from "@/lib/auth/permissions";
 import { fmtRelative } from "@/lib/format";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -36,6 +45,11 @@ const TYPE_CONFIG: Record<AuditType, {
     icon: <AlertTriangle className="h-3.5 w-3.5" />,
     tone: "text-rose-500 bg-rose-500/10",
   },
+  LOGIN_RATE_LIMITED: {
+    label: "Login bloqueado (rate limit)",
+    icon: <Timer className="h-3.5 w-3.5" />,
+    tone: "text-rose-600 bg-rose-500/15",
+  },
   ENTRY_CREATED: {
     label: "Lançamento",
     icon: <PlusIcon className="h-3.5 w-3.5" />,
@@ -51,9 +65,37 @@ const TYPE_CONFIG: Record<AuditType, {
     icon: <UserPlus className="h-3.5 w-3.5" />,
     tone: "text-violet-500 bg-violet-500/10",
   },
+  OPERATOR_UPDATED: {
+    label: "Operador editado",
+    icon: <Pencil className="h-3.5 w-3.5" />,
+    tone: "text-violet-500 bg-violet-500/10",
+  },
+  OPERATOR_DEACTIVATED: {
+    label: "Operador desativado",
+    icon: <PowerOff className="h-3.5 w-3.5" />,
+    tone: "text-rose-500 bg-rose-500/10",
+  },
+  OPERATOR_REACTIVATED: {
+    label: "Operador reativado",
+    icon: <Power className="h-3.5 w-3.5" />,
+    tone: "text-emerald-500 bg-emerald-500/10",
+  },
+  OPERATOR_PIN_RESET: {
+    label: "PIN redefinido",
+    icon: <KeyRound className="h-3.5 w-3.5" />,
+    tone: "text-amber-500 bg-amber-500/10",
+  },
+  OPERATOR_SESSIONS_REVOKED: {
+    label: "Sessões revogadas",
+    icon: <ShieldOff className="h-3.5 w-3.5" />,
+    tone: "text-amber-500 bg-amber-500/10",
+  },
 };
 
 export default async function AuditoriaPage() {
+  const session = await requireOperator();
+  if (!canViewAudit(session.role)) redirect("/dashboard");
+
   const events = await db.auditEvent.findMany({
     orderBy: { createdAt: "desc" },
     take: PAGE_SIZE,

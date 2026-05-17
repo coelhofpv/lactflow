@@ -1,17 +1,36 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { createOperator as createOperatorBase } from "@/lib/auth/operator";
+import {
+  createOperator,
+  updateOperator,
+  deactivateOperator,
+  reactivateOperator,
+  resetOperatorPin,
+  revokeOperatorSessions,
+  type CreateOperatorInput,
+  type UpdateOperatorInput,
+} from "@/lib/auth/operator";
 
-export async function createOperatorAction(input: {
-  name: string;
-  pin: string;
-  role: "ADMIN" | "OPERATOR" | "VIEWER";
-}) {
-  const res = await createOperatorBase(input);
-  if (res.ok) {
-    revalidatePath("/dashboard/operadores");
-    revalidatePath("/login");
-  }
-  return res;
+export async function createOperatorAction(input: CreateOperatorInput) {
+  return createOperator(input);
+}
+
+export async function updateOperatorAction(input: UpdateOperatorInput) {
+  return updateOperator(input);
+}
+
+export async function deactivateOperatorAction(id: string) {
+  return deactivateOperator(id);
+}
+
+export async function reactivateOperatorAction(id: string) {
+  return reactivateOperator(id);
+}
+
+export async function resetOperatorPinAction(id: string) {
+  return resetOperatorPin(id);
+}
+
+export async function revokeOperatorSessionsAction(id: string) {
+  return revokeOperatorSessions(id);
 }

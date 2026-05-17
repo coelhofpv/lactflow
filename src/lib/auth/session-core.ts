@@ -2,17 +2,21 @@
  * Sessão de operador — código edge-safe (Web Crypto puro).
  * NÃO importar nada do "next/headers" ou "server-only" aqui.
  * Usado pelo middleware (edge) e pelo wrapper server-only (session.ts).
+ *
+ * Validação de `v` (sessionVersion) acontece server-side em
+ * getCurrentOperator (requer DB) — não no middleware.
  */
 
 const TTL_DAYS = 14;
 const TTL_MS = TTL_DAYS * 24 * 60 * 60 * 1000;
 
-export type Role = "ADMIN" | "OPERATOR" | "VIEWER";
+export type Role = "ADMIN" | "SUPERVISOR" | "OPERATOR" | "VIEWER";
 
 export type SessionPayload = {
   operatorId: string;
   name: string;
   role: Role;
+  v: number;     // sessionVersion (para revogação remota)
   iat: number;
 };
 
@@ -80,9 +84,16 @@ export async function verifySessionToken(
   if (!timingSafeEqual(expected, sig)) return null;
 
   try {
-    const payload = JSON.parse(b64urlDecodeToString(data)) as SessionPayload;
-    if (Date.now() - payload.iat > TTL_MS) return null;
-    return payload;
+    const raw = JSON.parse(b64urlDecodeToString(data)) as Partial<SessionPayload>;
+    if (!raw.operatorId || !raw.name || !raw.role || typeof raw.iat !== "number") return null;
+    if (Date.now() - raw.iat > TTL_MS) return null;
+    return {
+      operatorId: raw.operatorId,
+      name: raw.name,
+      role: raw.role,
+      v: raw.v ?? 1,            // backwards-compat com tokens antigos
+      iat: raw.iat,
+    };
   } catch {
     return null;
   }

@@ -1,4 +1,4 @@
-// LactFlow — schema com auth de operador + auditoria
+// LactFlow — schema com auth de operador + auditoria + RBAC
 
 generator client {
   provider = "prisma-client-js"
@@ -15,9 +15,9 @@ datasource db {
 // ─────────────────────────────────────────────────────────────────────────────
 
 enum MeasurementType {
-  PIECE            // por unidade
-  WEIGHT           // peso em kg
-  WEIGHT_PACKAGED  // pacote fixo (200/350/500g)
+  PIECE
+  WEIGHT
+  WEIGHT_PACKAGED
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -26,21 +26,46 @@ enum MeasurementType {
 
 enum Role {
   ADMIN
+  SUPERVISOR
   OPERATOR
-  VIEWER
+  VIEWER     // legado — não usado em novas criações
 }
 
 model Operator {
   id        String   @id @default(cuid())
-  name      String   @unique           // "João Silva"
-  pinHash   String                     // bcrypt do PIN 4 dígitos
+  name      String   @unique
+  pinHash   String                          // bcrypt do PIN 4 dígitos
   role      Role     @default(OPERATOR)
   active    Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  // Versão da sessão — incrementada para revogar TODOS os tokens deste operador
+  sessionVersion Int  @default(1)
+
+  // Atividade
+  lastSeenAt DateTime?
+
+  // Auditoria (self-relations)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  createdById     String?
+  createdBy       Operator? @relation("OperatorCreatedBy", fields: [createdById], references: [id])
+  updatedById     String?
+  updatedBy       Operator? @relation("OperatorUpdatedBy", fields: [updatedById], references: [id])
+  deactivatedAt   DateTime?
+  deactivatedById String?
+  deactivatedBy   Operator? @relation("OperatorDeactivatedBy", fields: [deactivatedById], references: [id])
+
+  // Reverse self-relations
+  createdByMe     Operator[] @relation("OperatorCreatedBy")
+  updatedByMe     Operator[] @relation("OperatorUpdatedBy")
+  deactivatedByMe Operator[] @relation("OperatorDeactivatedBy")
 
   entries ProductionEntry[]
   events  AuditEvent[]
+
+  @@index([active])
+  @@index([role])
+  @@index([lastSeenAt])
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -49,8 +74,6 @@ model Operator {
 
 model ProductionEntry {
   id          String          @id @default(cuid())
-  // Idempotência: id gerado pelo client offline. Mesmo clientId
-  // resulta em no-op no replay da queue (evita duplicidade).
   clientId    String?         @unique
 
   productSlug String
@@ -61,7 +84,7 @@ model ProductionEntry {
   weightKg    Decimal?        @db.Decimal(10, 3)
   packageSize Int?
 
-  operator    String          // snapshot do nome
+  operator    String
   operatorId  String?
   operatorRef Operator?       @relation(fields: [operatorId], references: [id])
 
@@ -82,9 +105,15 @@ enum AuditType {
   LOGIN
   LOGOUT
   LOGIN_FAILED
+  LOGIN_RATE_LIMITED
   ENTRY_CREATED
   ENTRY_DELETED
   OPERATOR_CREATED
+  OPERATOR_UPDATED
+  OPERATOR_DEACTIVATED
+  OPERATOR_REACTIVATED
+  OPERATOR_PIN_RESET
+  OPERATOR_SESSIONS_REVOKED
 }
 
 model AuditEvent {
@@ -92,8 +121,8 @@ model AuditEvent {
   type       AuditType
   operatorId String?
   operator   Operator? @relation(fields: [operatorId], references: [id])
-  actor      String?   // nome do operador no momento (snapshot)
-  payload    Json?     // detalhes específicos do evento
+  actor      String?
+  payload    Json?
   ip         String?
   createdAt  DateTime  @default(now())
 
