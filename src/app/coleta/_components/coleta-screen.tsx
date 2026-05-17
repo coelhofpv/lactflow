@@ -12,6 +12,8 @@ import {
   Sunset,
   User,
   AlertCircle,
+  Search,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -57,6 +59,18 @@ export function ColetaScreen({ linhas, operatorName }: { linhas: Linha[]; operat
   const [produtores, setProdutores] = useState<Produtor[]>([]);
   const [rows, setRows] = useState<Record<string, RowState>>({});
   const [loading, setLoading] = useState(false);
+  const [query, setQuery] = useState("");
+
+  // Reset busca ao trocar linha
+  useEffect(() => {
+    setQuery("");
+  }, [linhaId]);
+
+  const filteredProdutores = useMemo(() => {
+    const q = normalize(query);
+    if (!q) return produtores;
+    return produtores.filter((p) => normalize(p.nome).includes(q));
+  }, [produtores, query]);
 
   // Carrega produtores + coletas existentes ao trocar linha/período
   useEffect(() => {
@@ -226,20 +240,47 @@ export function ColetaScreen({ linhas, operatorName }: { linhas: Linha[]; operat
       <section>
         <div className="mb-2 flex items-end justify-between">
           <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            Produtores ({produtores.length})
+            Produtores ({query ? `${filteredProdutores.length}/${produtores.length}` : produtores.length})
           </h2>
           <span className="text-[11px] text-muted-foreground">
             Operador: <span className="font-semibold text-foreground">{operatorName}</span>
           </span>
         </div>
 
+        {/* Busca rápida — só aparece quando há +5 produtores */}
+        {produtores.length > 5 && (
+          <div className="relative mb-2">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              inputMode="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Buscar entre ${produtores.length} produtores...`}
+              className="h-11 w-full rounded-lg border border-border bg-card pl-9 pr-9 text-sm outline-none transition-colors focus:border-primary"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Limpar busca"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        )}
+
         {loading ? (
           <ListSkeleton />
         ) : produtores.length === 0 ? (
           <EmptyProdutores />
+        ) : filteredProdutores.length === 0 ? (
+          <NoMatch query={query} onClear={() => setQuery("")} />
         ) : (
           <ul className="overflow-hidden rounded-2xl border border-border bg-card">
-            {produtores.map((p) => (
+            {filteredProdutores.map((p) => (
               <ProdutorInputRow
                 key={p.id}
                 produtor={p}
@@ -251,6 +292,30 @@ export function ColetaScreen({ linhas, operatorName }: { linhas: Linha[]; operat
           </ul>
         )}
       </section>
+    </div>
+  );
+}
+
+/** Remove acentos + lowercase para busca tolerante (ex: "joao" acha "João") */
+function normalize(s: string): string {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+}
+
+function NoMatch({ query, onClear }: { query: string; onClear: () => void }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-card/40 py-10 text-center">
+      <Search className="mb-2 h-5 w-5 text-muted-foreground" />
+      <p className="text-sm font-semibold">Nenhum produtor encontrado</p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Nada bate com <span className="font-mono text-foreground">&quot;{query}&quot;</span>
+      </p>
+      <button
+        type="button"
+        onClick={onClear}
+        className="mt-3 text-xs font-medium text-primary hover:underline"
+      >
+        Limpar busca
+      </button>
     </div>
   );
 }

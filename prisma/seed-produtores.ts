@@ -108,7 +108,7 @@ async function main() {
   if (errors.length) console.log(`✗ Erros:      ${errors.length}`);
   if (missingLinhas.size) {
     console.log(`⚠ Linhas não encontradas (${missingLinhas.size}):`);
-    for (const ln of missingLinhas) console.log(`   - "${ln}"`);
+    missingLinhas.forEach((ln) => console.log(`   - "${ln}"`));
     console.log(`   Verifique o nome no banco ou rode "npm run db:seed" antes.`);
   }
   if (errors.length) {
