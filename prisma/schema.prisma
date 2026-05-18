@@ -123,14 +123,15 @@ model Linha {
 }
 
 model Produtor {
-  id          String   @id @default(cuid())
-  nome        String
-  linhaId     String
-  linha       Linha    @relation(fields: [linhaId], references: [id])
-  ativo       Boolean  @default(true)
-  observacoes String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                   String   @id @default(cuid())
+  nome                 String
+  linhaId              String
+  linha                Linha    @relation(fields: [linhaId], references: [id])
+  ativo                Boolean  @default(true)
+  observacoes          String?
+  mediaLitrosInicial   Decimal? @db.Decimal(10, 2) // Baseline opcional (litros/dia esperado)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   coletas Coleta[]
 
