@@ -16,6 +16,7 @@
     "db:seed:produtores:ocr": "tsx prisma/seed-produtores-from-gen.ts",
     "ocr:produtores": "tsx scripts/ocr-produtores.ts",
     "ocr:recibos": "tsx scripts/ocr-recibos.ts",
+    "db:seed:coletas:ocr": "tsx prisma/seed-coletas-from-gen.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
