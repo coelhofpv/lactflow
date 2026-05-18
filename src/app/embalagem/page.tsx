@@ -12,8 +12,12 @@ import { PendingEntries } from "./_components/pending-entries";
 export const dynamic = "force-dynamic";
 
 export default async function EmbalagemPage() {
+  const t0 = Date.now();
+  console.log("[embalagem] render start");
   const session = await requireOperator();
+  console.log("[embalagem] session ok", { operator: session.name, ms: Date.now() - t0 });
   const [entries, totals] = await Promise.all([listRecentEntries(12), getTodayTotals()]);
+  console.log("[embalagem] data ok", { entries: entries.length, ms: Date.now() - t0 });
 
   return (
     <main className="min-h-screen bg-muted/30 pb-16">
