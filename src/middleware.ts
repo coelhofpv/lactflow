@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
   if (isPublicOnly && session) {
     const url = request.nextUrl.clone();
     const next = request.nextUrl.searchParams.get("next");
-    url.pathname = next && next.startsWith("/") && !next.startsWith("//") ? next : "/embalagem";
+    url.pathname = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
     url.search = "";
     console.log("[mw] já logado, redirecionando para", url.pathname);
     return NextResponse.redirect(url);
