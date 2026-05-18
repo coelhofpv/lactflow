@@ -6,7 +6,8 @@ import { canViewColetaDashboard } from "@/lib/auth/permissions";
 import {
   getColetaOverview,
   getDailyTimeline,
-  getLinhasRankingHoje,
+  getLinhasConsolidado,
+  getLinhasRankingPeriodo,
   getProdutoresRanking,
   getMotoristasRankingMes,
 } from "@/lib/coleta/queries";
@@ -19,13 +20,26 @@ import {
 } from "@/app/dashboard/_components/skeletons";
 import { ColetaTimelineChart } from "./_components/coleta-timeline";
 import { ColetaRealtimeRefresher } from "./_components/coleta-realtime";
+import { LinhasConsolidado, LinhasConsolidadoSkeleton } from "./_components/linhas-consolidado";
+import { LinhasRankingToggle, type LinhasPeriod } from "./_components/linhas-ranking-toggle";
 import { fmtInt } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export default async function ColetaDashboardPage() {
+const VALID_PERIODS: LinhasPeriod[] = ["hoje", "semana", "mes"];
+
+export default async function ColetaDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lp?: string }>;
+}) {
   const session = await requireOperator();
   if (!canViewColetaDashboard(session.role)) redirect("/dashboard");
+
+  const params = await searchParams;
+  const linhasPeriod: LinhasPeriod = VALID_PERIODS.includes(params.lp as LinhasPeriod)
+    ? (params.lp as LinhasPeriod)
+    : "hoje";
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
@@ -35,6 +49,10 @@ export default async function ColetaDashboardPage() {
         <StatsRow />
       </Suspense>
 
+      <Suspense fallback={<LinhasConsolidadoSkeleton />}>
+        <LinhasConsolidadoBlock />
+      </Suspense>
+
       <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
         <div className="lg:col-span-2">
           <Suspense fallback={<ChartSkeleton />}>
@@ -42,8 +60,11 @@ export default async function ColetaDashboardPage() {
           </Suspense>
         </div>
         <div>
-          <Suspense fallback={<ListSkeleton />}>
-            <LinhasHoje />
+          <Suspense
+            key={linhasPeriod}
+            fallback={<ListSkeleton />}
+          >
+            <LinhasRanking period={linhasPeriod} />
           </Suspense>
         </div>
       </div>
@@ -125,25 +146,42 @@ async function StatsRow() {
   );
 }
 
+// ─── Linhas consolidado (cards realtime) ────────────────────────────────────
+
+async function LinhasConsolidadoBlock() {
+  const items = await getLinhasConsolidado();
+  return <LinhasConsolidado items={items} />;
+}
+
+// ─── Timeline ───────────────────────────────────────────────────────────────
+
 async function Timeline() {
   const data = await getDailyTimeline(14);
   return <ColetaTimelineChart data={data} />;
 }
 
-async function LinhasHoje() {
-  const items = await getLinhasRankingHoje();
+// ─── Ranking por linha (com toggle hoje/semana/mês) ─────────────────────────
+
+const PERIOD_LABEL: Record<LinhasPeriod, string> = {
+  hoje: "Linhas hoje",
+  semana: "Linhas (7 dias)",
+  mes: "Linhas (mês)",
+};
+
+async function LinhasRanking({ period }: { period: LinhasPeriod }) {
+  const items = await getLinhasRankingPeriodo(period);
   const max = Math.max(...items.map((i) => i.litros), 1);
   return (
     <MotionCard delay={0.15} className="p-5">
-      <div className="mb-4 flex items-end justify-between">
-        <div>
-          <h3 className="text-sm font-semibold">Linhas hoje</h3>
+      <div className="mb-4 flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold">{PERIOD_LABEL[period]}</h3>
           <p className="text-xs text-muted-foreground">Ranking por litros</p>
         </div>
-        <span className="text-[11px] text-muted-foreground">{items.length}</span>
+        <LinhasRankingToggle active={period} />
       </div>
       {items.length === 0 ? (
-        <EmptyHint label="Nenhuma coleta registrada hoje." />
+        <EmptyHint label="Nenhuma coleta no período." />
       ) : (
         <ul className="space-y-3">
           {items.map((l, idx) => {
@@ -152,7 +190,9 @@ async function LinhasHoje() {
               <li key={l.id}>
                 <div className="mb-1.5 flex items-baseline justify-between text-sm">
                   <div className="flex items-center gap-2 truncate">
-                    <span className="text-xs tabular text-muted-foreground">{String(idx + 1).padStart(2, "0")}</span>
+                    <span className="text-xs tabular text-muted-foreground">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                     <span className="truncate font-medium">{l.nome}</span>
                   </div>
                   <div className="text-xs tabular text-muted-foreground">
@@ -167,7 +207,9 @@ async function LinhasHoje() {
                   />
                 </div>
                 {l.motorista && (
-                  <div className="mt-0.5 text-[10px] text-muted-foreground">motorista: {l.motorista}</div>
+                  <div className="mt-0.5 text-[10px] text-muted-foreground">
+                    motorista: {l.motorista}
+                  </div>
                 )}
               </li>
             );
@@ -199,7 +241,9 @@ async function TopProdutoresSemana() {
               <li key={p.id}>
                 <div className="mb-1.5 flex items-baseline justify-between text-sm">
                   <div className="flex items-center gap-2 truncate">
-                    <span className="text-xs tabular text-muted-foreground">{String(idx + 1).padStart(2, "0")}</span>
+                    <span className="text-xs tabular text-muted-foreground">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                     <span className="truncate font-medium">{p.nome}</span>
                     <span className="rounded bg-secondary px-1 py-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">
                       {p.linha}
@@ -245,7 +289,9 @@ async function MotoristasMes() {
               <li key={m.motorista}>
                 <div className="mb-1.5 flex items-baseline justify-between text-sm">
                   <div className="flex items-center gap-2 truncate">
-                    <span className="text-xs tabular text-muted-foreground">{String(idx + 1).padStart(2, "0")}</span>
+                    <span className="text-xs tabular text-muted-foreground">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                     <span className="truncate font-medium">{m.motorista}</span>
                   </div>
                   <div className="text-xs tabular text-muted-foreground">
