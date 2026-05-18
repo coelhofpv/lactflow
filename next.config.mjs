@@ -13,7 +13,8 @@ const nextConfig = {
 
 const withPWA = withPWAInit({
   dest: "public",
-  disable: isDev,            // SW off no dev (HMR rompe)
+  // SW off no dev (HMR rompe) · também off via PWA_DISABLE=1 (bypass diagnóstico)
+  disable: isDev || process.env.PWA_DISABLE === "1",
   register: true,
   reloadOnOnline: true,
   cacheOnFrontEndNav: true,
