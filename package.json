@@ -17,6 +17,7 @@
     "ocr:produtores": "tsx scripts/ocr-produtores.ts",
     "ocr:recibos": "tsx scripts/ocr-recibos.ts",
     "db:seed:coletas:ocr": "tsx prisma/seed-coletas-from-gen.ts",
+    "auth:revoke-all": "tsx scripts/revoke-all-sessions.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
