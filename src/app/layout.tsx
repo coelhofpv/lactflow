@@ -8,17 +8,31 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "LactFlow — gestão de embalagem para laticínios",
+  title: {
+    default: "LactFlow Pulse — O pulso da produção leiteira",
+    template: "%s · LactFlow Pulse",
+  },
   description:
-    "Registre a produção do setor de embalagem e gere relatórios diários, semanais, mensais e anuais.",
-  applicationName: "LactFlow",
+    "LactFlow Pulse: gestão realtime de embalagem e coleta de leite para laticínios. Mobile-first, offline-first, premium.",
+  applicationName: "LactFlow Pulse",
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Pulse",
+    statusBarStyle: "black-translucent",
+  },
+  openGraph: {
+    title: "LactFlow Pulse",
+    description: "O pulso da produção leiteira",
+    type: "website",
+    locale: "pt_BR",
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
+    { media: "(prefers-color-scheme: dark)", color: "#050507" },
   ],
   width: "device-width",
   initialScale: 1,

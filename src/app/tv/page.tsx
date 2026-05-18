@@ -1,4 +1,4 @@
-import { Activity, Package, Users, Weight, Boxes } from "lucide-react";
+import { Package, Users, Weight, Boxes } from "lucide-react";
 import type { ProductionEntry } from "@prisma/client";
 import { getOverviewStats, getRecentActivity } from "@/app/dashboard/queries";
 import { fmtInt, fmtKg, fmtRelative } from "@/lib/format";
@@ -29,8 +29,11 @@ export default async function TvPage() {
       <header className="relative z-10 flex items-start justify-between px-8 pt-8 sm:px-14 sm:pt-10">
         <div>
           <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/60 sm:text-sm">
-            <Activity className="h-4 w-4" />
-            LactFlow · embalagem ao vivo
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/70" />
+              <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            <span><span className="font-semibold text-white/90">LactFlow</span> <span className="font-light text-emerald-400">Pulse</span> · embalagem ao vivo</span>
           </div>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-4xl">
             Operação em tempo real
@@ -115,7 +118,7 @@ export default async function TvPage() {
       </section>
 
       <footer className="relative z-10 border-t border-white/10 px-8 py-3 text-center text-[11px] text-white/40 sm:px-14">
-        LactFlow TV Mode · atualização realtime · {new Date().getFullYear()}
+        <span className="font-semibold text-white/80">LactFlow</span> <span className="font-light text-emerald-400">Pulse</span> · TV Mode · atualização realtime · {new Date().getFullYear()}
       </footer>
 
       <TvRefresher />

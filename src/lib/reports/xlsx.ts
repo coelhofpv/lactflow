@@ -6,7 +6,7 @@ export function buildReportXlsx(data: ReportData): Buffer {
 
   // ── Resumo ───────────────────────────────────────────────────────────────
   const summary: (string | number)[][] = [
-    ["LactFlow — Relatório de produção"],
+    ["LactFlow Pulse — Relatório de produção"],
     [data.periodLabel],
     [],
     ["Lançamentos", data.summary.entries],

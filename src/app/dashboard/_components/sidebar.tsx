@@ -10,11 +10,11 @@ import {
   History,
   Tv,
   Settings,
-  Activity,
   Milk,
   Route,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PulseLogo } from "@/components/pulse-logo";
 import { LogoutButton } from "./logout-button";
 
 const PRIMARY = [
@@ -45,10 +45,7 @@ export function Sidebar({ operatorName }: { operatorName?: string }) {
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-border bg-card/40 backdrop-blur-sm md:flex md:flex-col">
       <div className="flex h-14 items-center gap-2 border-b border-border px-5">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10 text-primary">
-          <Activity className="h-4 w-4" />
-        </div>
-        <span className="font-semibold tracking-tight">LactFlow</span>
+        <PulseLogo size="md" />
       </div>
 
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">

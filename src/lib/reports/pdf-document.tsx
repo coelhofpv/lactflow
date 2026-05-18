@@ -103,15 +103,15 @@ export function ReportPdfDocument({ data }: { data: ReportData }) {
   const generatedAt = format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR });
 
   return (
-    <Document title={`LactFlow ${data.periodLabel}`}>
+    <Document title={`LactFlow Pulse · ${data.periodLabel}`}>
       <Page size="A4" style={styles.page}>
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.brand}>
             <Text style={styles.brandDot}>L</Text>
             <View>
-              <Text style={styles.brandName}>LactFlow</Text>
-              <Text style={styles.brandSub}>Gestão de embalagem para laticínios</Text>
+              <Text style={styles.brandName}>LactFlow Pulse</Text>
+              <Text style={styles.brandSub}>O pulso da produção leiteira</Text>
             </View>
           </View>
           <View style={styles.headerRight}>
@@ -243,7 +243,7 @@ export function ReportPdfDocument({ data }: { data: ReportData }) {
 
         {/* Footer */}
         <View style={styles.footer} fixed>
-          <Text>LactFlow · {data.periodLabel}</Text>
+          <Text>LactFlow Pulse · {data.periodLabel}</Text>
           <Text render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`} />
         </View>
       </Page>

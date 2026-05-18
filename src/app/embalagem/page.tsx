@@ -28,10 +28,11 @@ export default async function EmbalagemPage() {
             <span className="hidden sm:inline">Início</span>
           </Link>
           <div className="flex flex-col text-center leading-none">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              LactFlow
+            <span className="inline-flex items-center justify-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="font-semibold text-foreground">LactFlow</span>
+              <span className="font-light text-emerald-500">Pulse</span>
             </span>
-            <span className="text-sm font-bold sm:text-base">Embalagem</span>
+            <span className="mt-0.5 text-sm font-bold sm:text-base">Embalagem</span>
           </div>
           <Link
             href="/dashboard"
