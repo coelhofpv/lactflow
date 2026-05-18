@@ -42,8 +42,16 @@ export async function setSessionCookie(token: string) {
 }
 
 export async function clearSessionCookie() {
-  const store = await cookies();
-  store.delete(SESSION_COOKIE_NAME);
+  // Em Server Components puros, cookies() é read-only — set/delete lança erro.
+  // Silenciamos pra permitir chamada de dentro de getCurrentOperator durante
+  // render. A próxima Server Action / Route Handler limpa de verdade
+  // (ou o middleware ignora porque sessionVersion não bate e devolve null igual).
+  try {
+    const store = await cookies();
+    store.delete(SESSION_COOKIE_NAME);
+  } catch {
+    // RSC render — ignorar
+  }
 }
 
 export async function readSession(): Promise<SessionPayload | null> {
