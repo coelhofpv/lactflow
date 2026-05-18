@@ -13,11 +13,14 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:produtores": "tsx prisma/seed-produtores.ts",
+    "db:seed:produtores:ocr": "tsx prisma/seed-produtores-from-gen.ts",
+    "ocr:produtores": "tsx scripts/ocr-produtores.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
     "@ducanh2912/next-pwa": "^10.2.9",
+    "@google/genai": "^2.4.0",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/client": "^6.19.3",
     "@react-pdf/renderer": "^4.5.1",

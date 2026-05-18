@@ -39,6 +39,9 @@ next-env.d.ts
 
 /src/generated/prisma
 
+# OCR — output auto-gerado (revisar e gerar localmente)
+prisma/seed-produtores.gen.ts
+
 # next-pwa — gerados em cada build (hashes mudam)
 /public/sw.js
 /public/sw.js.map
