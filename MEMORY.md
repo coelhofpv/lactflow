@@ -51,7 +51,7 @@ repo: D:/projetos/lactflow
 - **Constantes técnicas intocadas**: cookie `lactflow_session`, IDB db `lactflow` — mexer invalida sessões/dados existentes
 - **xlsx CVEs**: só consumimos dados próprios; não parsear planilha externa
 - **Operator self-protect**: ADMIN não pode rebaixar a si mesmo nem desativar a si mesmo
-- **MCP Supabase**: `.mcp.json` (read-only, project `dpancfcygkfsvpvswxzu`) · exige `SUPABASE_ACCESS_TOKEN` no shell env (criar em https://supabase.com/dashboard/account/tokens) · escritas continuam via Prisma
+- **MCP Supabase**: `.mcp.json` → `https://mcp.supabase.com` (HTTP/OAuth) · project `dpancfcygkfsvpvswxzu` · auth no browser ao conectar · escritas continuam via Prisma
 - **clientId**: sempre nanoid no client antes do submit — server faz no-op se já existe (P2002 capturado)
 
 ## 🔗 Links
