@@ -5,7 +5,7 @@ import {
 } from "@/lib/auth/session-core";
 import { updateSession } from "@/lib/supabase/middleware";
 
-const PROTECTED = [/^\/embalagem(\/|$)/, /^\/dashboard(\/|$)/, /^\/coleta(\/|$)/];
+const PROTECTED = [/^\/embalagem(\/|$)/, /^\/dashboard(\/|$)/, /^\/coleta(\/|$)/, /^\/estoque(\/|$)/];
 const PUBLIC_ONLY = [/^\/login(\/|$)/];
 
 export async function middleware(request: NextRequest) {

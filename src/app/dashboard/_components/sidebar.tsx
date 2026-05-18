@@ -12,6 +12,7 @@ import {
   Settings,
   Milk,
   Route,
+  Boxes,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PulseLogo } from "@/components/pulse-logo";
@@ -21,6 +22,7 @@ const PRIMARY = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/embalagem", label: "Embalagem", icon: PackagePlus },
   { href: "/coleta", label: "Coleta", icon: Milk },
+  { href: "/estoque", label: "Estoque", icon: Boxes },
   { href: "/dashboard/relatorios", label: "Relatórios", icon: FileText },
 ];
 

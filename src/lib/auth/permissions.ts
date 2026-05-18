@@ -33,6 +33,21 @@ export function canViewReports(role: Role): boolean {
   return role === "ADMIN" || role === "SUPERVISOR";
 }
 
+/** Quem vê o estoque (ler). */
+export function canViewEstoque(role: Role): boolean {
+  return role === "ADMIN" || role === "SUPERVISOR" || role === "OPERATOR";
+}
+
+/** Quem ajusta quantidade de estoque (entrada/saída). */
+export function canAdjustEstoque(role: Role): boolean {
+  return role === "ADMIN" || role === "SUPERVISOR" || role === "OPERATOR";
+}
+
+/** Quem cria/edita itens do catálogo de estoque. */
+export function canManageEstoque(role: Role): boolean {
+  return role === "ADMIN" || role === "SUPERVISOR";
+}
+
 /** Quem pode embalar (lançar produção). */
 export function canPackage(role: Role): boolean {
   return role === "ADMIN" || role === "SUPERVISOR" || role === "OPERATOR";

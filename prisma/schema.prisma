@@ -171,6 +171,39 @@ model Coleta {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// ESTOQUE — almoxarifado / ingredientes / limpeza
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum CategoriaEstoque {
+  ALMOXARIFADO
+  INGREDIENTES
+  LIMPEZA
+}
+
+enum UnidadeEstoque {
+  GALAO
+  SACO_25KG
+  UNIDADE
+}
+
+model ItemEstoque {
+  id            String           @id @default(cuid())
+  nome          String
+  categoria     CategoriaEstoque
+  unidade       UnidadeEstoque
+  quantidade    Decimal          @default(0) @db.Decimal(10, 2)
+  estoqueMinimo Decimal          @default(0) @db.Decimal(10, 2)
+  observacoes   String?
+  ativo         Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([categoria, nome])
+  @@index([categoria])
+  @@index([ativo])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // AUDIT EVENT — log de eventos operacionais
 // ─────────────────────────────────────────────────────────────────────────────
 
