@@ -26,7 +26,7 @@ export function LoginScreen({ operators }: Props) {
   const search = useSearchParams();
   // Sanitiza: apenas paths internos (impede ?next=http://attacker.com)
   const nextRaw = search.get("next");
-  const next = nextRaw && nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/embalagem";
+  const next = nextRaw && nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/dashboard";
 
   const [selected, setSelected] = useState<OperatorPublic | null>(null);
   const [pin, setPin] = useState("");

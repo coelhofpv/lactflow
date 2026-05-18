@@ -13,7 +13,7 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const current = await getCurrentOperator();
-  if (current) redirect(params.next ?? "/embalagem");
+  if (current) redirect(params.next ?? "/dashboard");
 
   const operators = await listOperators();
 
