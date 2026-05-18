@@ -59,7 +59,7 @@ export async function extractFromImages<T>(opts: ExtractOptions<T>): Promise<T> 
   const parts = await Promise.all(opts.images.map(toInlinePart));
 
   const res = await ai.models.generateContent({
-    model: opts.model ?? OCR_DEFAULT_MODEL,
+    model: opts.model ?? process.env.GEMINI_MODEL ?? OCR_DEFAULT_MODEL,
     contents: [{ role: "user", parts: [...parts, { text: opts.prompt }] }],
     config: {
       responseMimeType: "application/json",
