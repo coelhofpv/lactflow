@@ -1,13 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  ClipboardList,
-  FileText,
-  Factory,
-  Milk,
-  Users,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Milk } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PulseLogo, BRAND_TAGLINE } from "@/components/pulse-logo";
@@ -27,12 +19,18 @@ export default function HomePage() {
         <Link href="/" aria-label="LactFlow Pulse · início">
           <PulseLogo size="md" />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Link
             href="/dashboard"
             className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline"
           >
             Painel
+          </Link>
+          <Link
+            href="/login"
+            className={cn(buttonVariants({ size: "sm" }), "h-9 px-3 text-xs font-semibold")}
+          >
+            Entrar
           </Link>
           <ThemeToggle />
         </div>
@@ -92,60 +90,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mt-20 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <FeatureCard
-            icon={<Factory className="h-4 w-4" />}
-            title="Chão de fábrica"
-            description="UI touch, botões grandes, funciona com Wi-Fi instável."
-          />
-          <FeatureCard
-            icon={<Milk className="h-4 w-4" />}
-            title="Coleta por linha"
-            description="115+ produtores reais, busca rápida, upsert por dia/período."
-          />
-          <FeatureCard
-            icon={<ClipboardList className="h-4 w-4" />}
-            title="Embalagem"
-            description="Mussarela, meia cura, palito, nozinho, provolone e mais."
-          />
-          <FeatureCard
-            icon={<FileText className="h-4 w-4" />}
-            title="Relatórios PDF"
-            description="Diário, semanal, mensal e anual em segundos."
-          />
-        </section>
-
-        <section className="mt-12 rounded-2xl border border-border bg-card/60 p-6 backdrop-blur sm:p-8">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">Sistema operacional</p>
-                <p className="text-xs text-muted-foreground">
-                  Schema sincronizado · banco em sync · realtime ativo · auditoria gravando.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link
-                href="/dashboard"
-                className={cn(buttonVariants({ variant: "outline" }), "h-10 gap-1.5 text-sm")}
-              >
-                Painel
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/login"
-                className={cn(buttonVariants({}), "h-10 gap-1.5 text-sm")}
-              >
-                Entrar
-                <Users className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className="relative z-10 border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
@@ -156,22 +100,3 @@ export default function HomePage() {
   );
 }
 
-function FeatureCard({
-  icon,
-  title,
-  description,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-card/60 p-5 backdrop-blur transition-colors hover:border-emerald-500/30 hover:bg-card">
-      <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-500">
-        {icon}
-      </div>
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
-    </div>
-  );
-}
