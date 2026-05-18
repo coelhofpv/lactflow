@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Milk } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PulseLogo, BRAND_TAGLINE } from "@/components/pulse-logo";
@@ -60,32 +60,25 @@ export default function HomePage() {
             gestor. Mobile-first, offline-first, premium.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/embalagem"
-              className={cn(buttonVariants({ size: "lg" }), "h-12 gap-2 px-5 text-sm font-semibold")}
-            >
-              Iniciar embalagem
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/coleta"
-              className={cn(
-                buttonVariants({ size: "lg", variant: "outline" }),
-                "h-12 gap-2 px-5 text-sm font-semibold"
-              )}
-            >
-              <Milk className="h-4 w-4" />
-              Coleta de leite
-            </Link>
+          <div className="mt-8 flex items-center justify-center gap-3">
             <Link
               href="/dashboard"
               className={cn(
-                buttonVariants({ size: "lg", variant: "ghost" }),
-                "h-12 px-5 text-sm font-semibold"
+                buttonVariants({ size: "lg", variant: "outline" }),
+                "h-12 min-w-[140px] px-6 text-sm font-semibold"
               )}
             >
-              Ver painel
+              Painel
+            </Link>
+            <Link
+              href="/login"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "h-12 min-w-[140px] gap-2 px-6 text-sm font-semibold"
+              )}
+            >
+              Entrar
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </section>
