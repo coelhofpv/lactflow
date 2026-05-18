@@ -15,6 +15,8 @@ import {
   Route,
   Milk,
   Droplets,
+  Boxes,
+  ArrowUpDown,
 } from "lucide-react";
 import type { AuditType } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -122,6 +124,16 @@ const TYPE_CONFIG: Record<AuditType, {
     label: "Coleta removida",
     icon: <Milk className="h-3.5 w-3.5" />,
     tone: "text-amber-500 bg-amber-500/10",
+  },
+  ESTOQUE_UPSERTED: {
+    label: "Estoque · item salvo",
+    icon: <Boxes className="h-3.5 w-3.5" />,
+    tone: "text-emerald-500 bg-emerald-500/10",
+  },
+  ESTOQUE_ADJUSTED: {
+    label: "Estoque · ajuste",
+    icon: <ArrowUpDown className="h-3.5 w-3.5" />,
+    tone: "text-sky-500 bg-sky-500/10",
   },
 };
 

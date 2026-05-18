@@ -35,10 +35,9 @@ repo: D:/projetos/lactflow
 - [2026-05-18] OCR via Gemini com `responseSchema`: extractors plugáveis em `src/lib/ocr/` · CLI separa geração de aplicação (`.gen.ts` revisável)
 - [2026-05-18] MCP Supabase HTTP/OAuth (não stdio com PAT) — escritas continuam via Prisma
 - [2026-05-19] Módulo `/estoque` separado de coleta — `ItemEstoque` com `@@unique([categoria, nome])` · stepper +/− inline
-- [2026-05-19] Sem audit log em estoque na v1 — pendência
+- [2026-05-19] Audit log estoque: `ESTOQUE_UPSERTED` (snapshot completo) + `ESTOQUE_ADJUSTED` (delta · antes · depois)
 
 ## 🚧 Pendências
-- [ ] **alta** · Audit log no estoque (`ESTOQUE_UPSERTED`, `ESTOQUE_ADJUSTED` no enum AuditType)
 - [ ] **alta** · Background Sync API real (custom SW) · hoje só polling 30s + evento `online`
 - [ ] **alta** · Rate limit em Redis (Upstash) p/ multi-instância
 - [ ] **média** · Refresh sliding do cookie (renovar quando < 1 dia)
