@@ -1,6 +1,6 @@
 ---
 project: lactflow-pulse
-updated: 2026-05-18
+updated: 2026-05-19
 status: production
 stack: nextjs14 · prisma6 · supabase · tailwind · shadcn · pwa
 repo: D:/projetos/lactflow
@@ -10,14 +10,16 @@ repo: D:/projetos/lactflow
 
 ## 🎯 Estado atual
 - **Brand**: LactFlow Pulse · "O pulso da produção leiteira"
-- **Rotas**: `/` · `/login` · `/embalagem` · `/coleta` · `/tv` · `/dashboard/{coleta,linhas,produtores,operadores,auditoria,relatorios}`
+- **Rotas**: `/` · `/login` · `/embalagem` · `/coleta` · `/estoque` · `/tv` · `/dashboard/{coleta,linhas,produtores,operadores,auditoria,relatorios}`
 - **Auth**: PIN 4 dígitos · HMAC cookie · 4 roles (ADMIN · SUPERVISOR · OPERATOR · VIEWER)
-- **Schema**: Operator · ProductionEntry · Linha · Produtor · Coleta · AuditEvent
+- **Schema**: Operator · ProductionEntry · Linha · Produtor · Coleta · ItemEstoque · AuditEvent
 - **Dados reais**: 115 produtores em 4 linhas (Cezinha 28 · Fabinho 27 · Seu Luizinho 31 · Dirceu 29)
 - **PWA**: SW com skipWaiting + cleanupOutdatedCaches · offline queue (IndexedDB + idempotência clientId)
 - **Realtime**: Supabase postgres_changes em ProductionEntry + Coleta
-- **Último commit**: `d430ac6` rebrand
-- **Build/start**: `npm run build && npm run start` OK · 15 rotas
+- **Bottom nav mobile**: 5 cols (Painel · Embalar · Coleta · Estoque · Relat.)
+- **OCR pipeline**: `npm run ocr:produtores|recibos` → `.gen` revisável → `db:seed:*:ocr` (Gemini 2.0/2.5 Flash via `GEMINI_MODEL`)
+- **MCP**: `.mcp.json` → `https://mcp.supabase.com` (HTTP/OAuth)
+- **Último commit**: `0f0504a` bottom-nav 5 cols
 
 ## 🔑 Decisões
 - [2026-05-15] Stack Next 14 (não 15) · Prisma 6 (não 7 — breaking config)
@@ -30,8 +32,13 @@ repo: D:/projetos/lactflow
 - [2026-05-17] SW NetworkOnly em `/login` — evita loop de auth no PWA
 - [2026-05-17] Error boundaries com botão "limpar dados locais" — SW + caches + IDB
 - [2026-05-18] Brand bipartido: `LactFlow` bold + `Pulse` light emerald + dot pulsante
+- [2026-05-18] OCR via Gemini com `responseSchema`: extractors plugáveis em `src/lib/ocr/` · CLI separa geração de aplicação (`.gen.ts` revisável)
+- [2026-05-18] MCP Supabase HTTP/OAuth (não stdio com PAT) — escritas continuam via Prisma
+- [2026-05-19] Módulo `/estoque` separado de coleta — `ItemEstoque` com `@@unique([categoria, nome])` · stepper +/− inline
+- [2026-05-19] Sem audit log em estoque na v1 — pendência
 
 ## 🚧 Pendências
+- [ ] **alta** · Audit log no estoque (`ESTOQUE_UPSERTED`, `ESTOQUE_ADJUSTED` no enum AuditType)
 - [ ] **alta** · Background Sync API real (custom SW) · hoje só polling 30s + evento `online`
 - [ ] **alta** · Rate limit em Redis (Upstash) p/ multi-instância
 - [ ] **média** · Refresh sliding do cookie (renovar quando < 1 dia)
@@ -44,6 +51,8 @@ repo: D:/projetos/lactflow
 
 ## 🧠 Contexto crítico
 - **Supabase Realtime**: ativar publication `supabase_realtime` para `ProductionEntry` e `Coleta` (Database → Replication)
+- **Gemini OCR**: free tier de `gemini-2.0-flash` pode estar zerado → setar `GEMINI_MODEL=gemini-2.5-flash` no `.env`
+- **Estoque**: `quantidade` e `estoqueMinimo` são `Decimal(10,2)` no DB · UI exibe inteiro mas servidor preserva precisão · alerta "baixo" quando `quantidade < estoqueMinimo` e `ativo=true`
 - **Cookie em produção (HTTPS)**: setar `SESSION_COOKIE_SECURE=1` no `.env`. Em LAN HTTP deixar vazio.
 - **DB URLs**: pooler `6543` (DATABASE_URL) · direct `5432` (DIRECT_URL)
 - **PWA em dev**: SW desabilitado (HMR rompe). Testar PWA real só com `build && start`.
