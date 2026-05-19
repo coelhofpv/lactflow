@@ -38,92 +38,36 @@
   .dark {
     --background: 240 6% 5%;
     --foreground: 0 0% 98%;
-
     --card: 240 6% 8%;
     --card-foreground: 0 0% 98%;
-
     --popover: 240 6% 8%;
     --popover-foreground: 0 0% 98%;
-
     --primary: 142 71% 45%;
     --primary-foreground: 240 6% 5%;
-
     --secondary: 240 4% 12%;
     --secondary-foreground: 0 0% 98%;
-
     --muted: 240 4% 12%;
     --muted-foreground: 240 5% 65%;
-
     --accent: 240 4% 14%;
     --accent-foreground: 0 0% 98%;
-
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-
     --border: 240 4% 14%;
     --input: 240 4% 14%;
     --ring: 142 71% 45%;
   }
 }
 
+/* === RESTAURAÇÃO ETAPA 1 · cores + bg + typography ===
+ * NÃO inclui: * border-border · scrollbar · bg-grid · bg-glow · shimmer */
 @layer base {
-  * {
-    @apply border-border;
-  }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
-  /* Números tabulares por padrão para UI industrial */
   .tabular {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
   }
-  /* Scrollbar discreto */
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-border;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/40;
-  }
 }
 
-/* Grid noise sutil pra textura industrial */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, hsl(var(--border) / 0.4) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--border) / 0.4) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-/* Brilho radial sutil para cards de KPI hero */
-.bg-glow {
-  background:
-    radial-gradient(80% 80% at 50% 0%, hsl(var(--primary) / 0.06), transparent 60%),
-    hsl(var(--card));
-}
-
-/* Animação shimmer para skeletons */
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-.shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    hsl(var(--foreground) / 0.06),
-    transparent
-  );
-  animation: shimmer 1.6s infinite;
-}
