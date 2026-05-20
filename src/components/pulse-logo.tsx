@@ -44,9 +44,8 @@ export function PulseLogo({
           s.pulse
         )}
         aria-hidden
-      >
-        <span className={cn("absolute inset-0 animate-ping rounded-full bg-emerald-500/70", s.pulse)} />
-      </span>
+      />
+      {/* ping overlay removido (compositor instável) */}
     </div>
   );
 

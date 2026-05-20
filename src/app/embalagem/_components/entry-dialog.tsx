@@ -151,7 +151,7 @@ export function EntryDialog({ operatorName, product, open, onOpenChange }: Props
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md p-0 sm:max-w-lg">
-        <div className={`bg-gradient-to-br ${product.accent} px-6 pb-5 pt-6 text-white sm:rounded-t-lg`}>
+        <div className="bg-emerald-600 px-6 pb-5 pt-6 text-white sm:rounded-t-lg">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold leading-tight text-white">
               {product.name}

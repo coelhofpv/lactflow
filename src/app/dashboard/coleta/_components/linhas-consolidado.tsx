@@ -40,15 +40,13 @@ export function LinhasConsolidado({ items }: { items: LinhaConsolidado[] }) {
 }
 
 function LinhaCard({ linha, delay }: { linha: LinhaConsolidado; delay: number }) {
-  const accent = !linha.ativa
-    ? "from-muted-foreground/40 to-muted-foreground/20"
-    : "from-emerald-500 to-emerald-700";
+  const accent = !linha.ativa ? "bg-muted-foreground/30" : "bg-emerald-600";
 
   return (
     <MotionCard delay={delay} className={cn("relative overflow-hidden p-5", !linha.ativa && "opacity-70")}>
       {/* faixa colorida lateral */}
       <span
-        className={cn("absolute inset-y-0 left-0 w-1 bg-gradient-to-b", accent)}
+        className={cn("absolute inset-y-0 left-0 w-1", accent)}
         aria-hidden
       />
 
@@ -87,12 +85,12 @@ function LinhaCard({ linha, delay }: { linha: LinhaConsolidado; delay: number })
         <div className="relative h-1.5 overflow-hidden rounded-full bg-secondary">
           <div
             className={cn(
-              "absolute inset-y-0 left-0 rounded-full transition-all duration-700",
+              "absolute inset-y-0 left-0 rounded-full",
               linha.cobertura >= 75
-                ? "bg-gradient-to-r from-emerald-500 to-emerald-600"
+                ? "bg-emerald-600"
                 : linha.cobertura >= 40
-                ? "bg-gradient-to-r from-amber-500 to-amber-600"
-                : "bg-gradient-to-r from-rose-500 to-rose-600"
+                ? "bg-amber-500"
+                : "bg-rose-500"
             )}
             style={{ width: `${linha.cobertura}%` }}
           />

@@ -1,15 +1,26 @@
 import Link from "next/link";
 import { ArrowLeft, LayoutDashboard } from "lucide-react";
+import { listRecentEntries, getTodayTotals } from "./actions";
 import { requireOperator } from "@/lib/auth/operator";
+import { SyncStatus } from "@/components/sync-status";
 import { SessionBar } from "./_components/session-bar";
+import { TodaySummary } from "./_components/today-summary";
+import { ProductGrid } from "./_components/product-grid";
+import { RecentEntries } from "./_components/recent-entries";
+import { PendingEntries } from "./_components/pending-entries";
 
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
+export default async function EmbalagemPage() {
   const session = await requireOperator();
+  const [entries, totals] = await Promise.all([
+    listRecentEntries(12),
+    getTodayTotals(),
+  ]);
+
   return (
     <main className="min-h-screen bg-muted/30 pb-16">
-      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <header className="sticky top-0 z-20 border-b bg-background">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
             href="/"
@@ -38,23 +49,46 @@ export default async function Page() {
       <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
         <SessionBar operator={{ name: session.name, role: session.role }} />
 
-        <div
-          style={{
-            background: "black",
-            color: "lime",
-            minHeight: "40vh",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 24,
-            fontFamily: "monospace",
-            gap: 12,
-            borderRadius: 12,
-          }}
-        >
-          <div>EMBALAGEM OK · step 3 (SessionBar)</div>
+        <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-2.5">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
+            Status
+          </span>
+          <SyncStatus />
         </div>
+
+        <TodaySummary {...totals} />
+
+        <section aria-labelledby="produtos-heading">
+          <div className="mb-3 flex items-end justify-between">
+            <h2
+              id="produtos-heading"
+              className="text-base font-bold uppercase tracking-wide sm:text-lg"
+            >
+              Produtos
+            </h2>
+            <span className="text-xs text-muted-foreground">
+              Toque para registrar
+            </span>
+          </div>
+          <ProductGrid operatorName={session.name} />
+        </section>
+
+        <PendingEntries />
+
+        <section aria-labelledby="recentes-heading" className="pt-2">
+          <div className="mb-3 flex items-end justify-between">
+            <h2
+              id="recentes-heading"
+              className="text-base font-bold uppercase tracking-wide sm:text-lg"
+            >
+              Últimos lançamentos
+            </h2>
+            <span className="text-xs text-muted-foreground">
+              {entries.length} {entries.length === 1 ? "registro" : "registros"}
+            </span>
+          </div>
+          <RecentEntries entries={entries} />
+        </section>
       </div>
     </main>
   );

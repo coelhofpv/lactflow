@@ -4,14 +4,14 @@ import { fmtInt, fmtKg } from "@/lib/format";
 import type { ReportByOperator } from "@/lib/reports/types";
 
 const ACCENTS = [
-  "from-emerald-500 to-emerald-700",
-  "from-sky-500 to-sky-700",
-  "from-violet-500 to-violet-700",
-  "from-amber-500 to-amber-700",
-  "from-rose-500 to-rose-700",
-  "from-fuchsia-500 to-fuchsia-700",
-  "from-cyan-500 to-cyan-700",
-  "from-orange-500 to-orange-700",
+  "bg-emerald-600",
+  "bg-sky-600",
+  "bg-violet-600",
+  "bg-amber-600",
+  "bg-rose-600",
+  "bg-fuchsia-600",
+  "bg-cyan-600",
+  "bg-orange-600",
 ];
 
 export function OperatorRanking({ items }: { items: ReportByOperator[] }) {
@@ -54,7 +54,7 @@ export function OperatorRanking({ items }: { items: ReportByOperator[] }) {
                 </div>
                 <div className="relative h-1.5 overflow-hidden rounded-full bg-secondary">
                   <div
-                    className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${accent} transition-all duration-700`}
+                    className={`absolute inset-y-0 left-0 rounded-full ${accent}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>

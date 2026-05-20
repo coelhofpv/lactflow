@@ -1,20 +1,25 @@
-"use client";
-
-import { motion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "@/lib/utils";
+import type { HTMLAttributes } from "react";
 
-type Props = HTMLMotionProps<"div"> & { delay?: number };
+type Props = HTMLAttributes<HTMLDivElement> & { delay?: number };
 
-export function MotionCard({ delay = 0, className, children, ...rest }: Props) {
+/**
+ * Card "premium" sem runtime animation engine.
+ * - sem framer-motion
+ * - sem keyframes / transform / opacity animado
+ * - apenas hover CSS leve (border, shadow)
+ *
+ * Mantém o nome MotionCard por compat com 11 call sites.
+ * Prop `delay` aceita mas ignorada (era usada pelo stagger anterior).
+ */
+export function MotionCard({ delay: _delay, className, children, ...rest }: Props) {
+  void _delay;
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={cn("rounded-xl border border-border bg-card", className)}
+    <div
+      className={cn("rounded-xl border border-white/10 bg-card", className)}
       {...rest}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

@@ -45,7 +45,7 @@ export function Sidebar({ operatorName }: { operatorName?: string }) {
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-border bg-card/40 backdrop-blur-sm md:flex md:flex-col">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-border bg-card md:flex md:flex-col">
       <div className="flex h-14 items-center gap-2 border-b border-border px-5">
         <PulseLogo size="md" />
       </div>

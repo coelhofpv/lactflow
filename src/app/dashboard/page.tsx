@@ -71,7 +71,7 @@ function PageHeader() {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
         <span>Visão geral</span>
       </div>
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">

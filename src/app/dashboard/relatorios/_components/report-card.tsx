@@ -16,7 +16,8 @@ type Props = {
   delay?: number;
 };
 
-export function ReportCard({ period, title, description, hint, accent, delay = 0 }: Props) {
+export function ReportCard({ period, title, description, hint, accent: _accent, delay = 0 }: Props) {
+  void _accent;
   const [busy, setBusy] = useState<"pdf" | "xlsx" | null>(null);
 
   const download = async (format: "pdf" | "xlsx") => {
@@ -55,7 +56,7 @@ export function ReportCard({ period, title, description, hint, accent, delay = 0
 
   return (
     <MotionCard delay={delay} className="overflow-hidden">
-      <div className={`bg-gradient-to-br ${accent} p-5 text-white`}>
+      <div className="bg-emerald-600 p-5 text-white">
         <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-white/85">
           <Calendar className="h-3.5 w-3.5" />
           {title}

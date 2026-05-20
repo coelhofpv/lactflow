@@ -122,7 +122,7 @@ export function PendingEntries() {
       {/* Lista */}
       <ul className="divide-y divide-amber-500/15">
         {items.map((item) => {
-          const product = findProduct(item.productSlug);
+          void findProduct;
           const errored = item.status === "error" || item.attempts >= 3;
           return (
             <li
@@ -130,9 +130,7 @@ export function PendingEntries() {
               className="flex items-center gap-3 px-4 py-3 sm:px-5"
             >
               <span
-                className={`h-9 w-1.5 shrink-0 rounded-full bg-gradient-to-b ${
-                  product?.accent ?? "from-amber-500 to-amber-700"
-                }`}
+                className="h-9 w-1.5 shrink-0 rounded-full bg-amber-500"
                 aria-hidden
               />
               <div className="min-w-0 flex-1">

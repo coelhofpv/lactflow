@@ -2,9 +2,9 @@ import { MotionCard } from "./motion-card";
 import type { DistributionSlice } from "../queries";
 
 const COLORS: Record<DistributionSlice["type"], string> = {
-  PIECE: "from-amber-500 to-orange-500",
-  WEIGHT: "from-sky-500 to-cyan-500",
-  WEIGHT_PACKAGED: "from-violet-500 to-fuchsia-500",
+  PIECE: "bg-amber-500",
+  WEIGHT: "bg-sky-500",
+  WEIGHT_PACKAGED: "bg-violet-500",
 };
 
 export function Distribution({ slices }: { slices: DistributionSlice[] }) {
@@ -30,7 +30,7 @@ export function Distribution({ slices }: { slices: DistributionSlice[] }) {
               return (
                 <div
                   key={s.type}
-                  className={`bg-gradient-to-r ${COLORS[s.type]} transition-all`}
+                  className={COLORS[s.type]}
                   style={{ width: `${pct}%` }}
                   aria-label={`${s.label} ${pct.toFixed(0)}%`}
                 />
@@ -44,7 +44,7 @@ export function Distribution({ slices }: { slices: DistributionSlice[] }) {
               return (
                 <li key={s.type} className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-r ${COLORS[s.type]}`} />
+                    <span className={`h-2.5 w-2.5 rounded-full ${COLORS[s.type]}`} />
                     <span className="text-foreground">{s.label}</span>
                   </div>
                   <div className="tabular text-muted-foreground">

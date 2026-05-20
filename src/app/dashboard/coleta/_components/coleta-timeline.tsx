@@ -47,7 +47,7 @@ export function ColetaTimelineChart({ data }: { data: ColetaTimelinePoint[] }) {
                 if (!active || !payload?.length) return null;
                 const point = payload[0]!.payload as ColetaTimelinePoint;
                 return (
-                  <div className="rounded-lg border border-border bg-popover/95 px-3 py-2 text-xs shadow-xl backdrop-blur">
+                  <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-xl">
                     <div className="mb-1 font-semibold">{label}</div>
                     <div className="tabular text-foreground">{point.litros.toLocaleString("pt-BR")} L</div>
                     <div className="tabular text-muted-foreground">{point.coletas} coletas</div>

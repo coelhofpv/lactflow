@@ -49,7 +49,7 @@ export function ProductionChart({ data }: { data: TimelinePoint[] }) {
                 if (!active || !payload?.length) return null;
                 const point = payload[0]!.payload as TimelinePoint;
                 return (
-                  <div className="rounded-lg border border-border bg-popover/95 px-3 py-2 text-xs shadow-xl backdrop-blur">
+                  <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-xl">
                     <div className="mb-1 font-semibold">{label}</div>
                     <div className="tabular text-foreground">{fmtKg(point.kg)}</div>
                     <div className="tabular text-muted-foreground">{point.pieces} peças • {point.count} lançamentos</div>

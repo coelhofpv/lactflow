@@ -30,18 +30,10 @@ function ProductCard({ product, onSelect }: { product: ProductDef; onSelect: () 
     <button
       type="button"
       onClick={onSelect}
-      className={`
-        group relative flex aspect-square flex-col justify-between overflow-hidden rounded-2xl
-        bg-gradient-to-br ${product.accent} p-4 text-left text-white shadow-lg shadow-black/10
-        transition-all duration-150
-        active:scale-[0.97] active:shadow-md
-        focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40
-        sm:p-5
-      `}
+      className="group relative flex aspect-square flex-col justify-between overflow-hidden rounded-2xl bg-emerald-600 p-4 text-left text-white transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 sm:p-5"
     >
-      <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
       <div className="relative z-10 flex flex-col">
-        <span className="inline-block w-fit rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider backdrop-blur-sm">
+        <span className="inline-block w-fit rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
           {TYPE_LABEL[product.type]}
         </span>
       </div>

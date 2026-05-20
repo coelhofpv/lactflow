@@ -21,11 +21,11 @@ export function RecentActivity({ entries }: { entries: ProductionEntry[] }) {
       ) : (
         <ul className="divide-y divide-border">
           {entries.map((e) => {
-            const product = findProduct(e.productSlug);
+            void findProduct;
             return (
               <li key={e.id} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-secondary/30">
                 <span
-                  className={`h-9 w-1 shrink-0 rounded-full bg-gradient-to-b ${product?.accent ?? "from-slate-400 to-slate-600"}`}
+                  className="h-9 w-1 shrink-0 rounded-full bg-emerald-500/70"
                   aria-hidden
                 />
                 <div className="min-w-0 flex-1">

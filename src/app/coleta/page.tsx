@@ -21,7 +21,7 @@ export default async function ColetaPage() {
 
   return (
     <main className="min-h-screen bg-muted/30 pb-16">
-      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <header className="sticky top-0 z-20 border-b bg-background">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
             href="/"

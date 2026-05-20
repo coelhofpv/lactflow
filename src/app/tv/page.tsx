@@ -18,21 +18,13 @@ export default async function TvPage() {
     <main
       className="relative flex min-h-screen flex-col overflow-hidden bg-[#050507] text-white"
     >
-      {/* Glow */}
-      <div
-        className="pointer-events-none absolute -top-40 left-1/2 h-[600px] w-[1200px] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl"
-        aria-hidden
-      />
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.15]" aria-hidden />
+      {/* hero glow/grid removidos no debug (compositor instável) */}
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <header className="relative z-10 flex items-start justify-between px-8 pt-8 sm:px-14 sm:pt-10">
         <div>
           <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/60 sm:text-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/70" />
-              <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span><span className="font-semibold text-white/90">LactFlow</span> <span className="font-light text-emerald-400">Pulse</span> · embalagem ao vivo</span>
           </div>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-4xl">
@@ -77,7 +69,7 @@ export default async function TvPage() {
             Últimos lançamentos
           </h2>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             ao vivo
           </span>
         </div>
@@ -89,14 +81,14 @@ export default async function TvPage() {
         ) : (
           <ul className="grid gap-2.5 sm:grid-cols-2">
             {recent.map((e) => {
-              const product = findProduct(e.productSlug);
+              void findProduct;
               return (
                 <li
                   key={e.id}
-                  className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-sm"
+                  className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3"
                 >
                   <span
-                    className={`h-10 w-1.5 shrink-0 rounded-full bg-gradient-to-b ${product?.accent ?? "from-white/40 to-white/20"}`}
+                    className="h-10 w-1.5 shrink-0 rounded-full bg-emerald-500/70"
                     aria-hidden
                   />
                   <div className="min-w-0 flex-1">
@@ -145,12 +137,8 @@ function TvStat({
   }[accent];
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-6 sm:p-8">
-      <div
-        className={`absolute inset-x-0 top-0 h-32 bg-gradient-to-b ${ACCENT.split(" ")[0]} to-transparent opacity-50`}
-        aria-hidden
-      />
-      <div className="relative">
+    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8">
+      <div>
         <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/60 sm:text-sm">
           <span className={`flex h-7 w-7 items-center justify-center rounded-md ring-1 ${ACCENT.split(" ").slice(1).join(" ")} bg-white/5`}>
             {icon}

@@ -32,7 +32,6 @@ export function LiveIndicator() {
       ring: "ring-emerald-500/20",
       icon: <Wifi className="h-3 w-3 text-emerald-500" />,
       tone: "text-emerald-500",
-      animate: "animate-pulse",
     },
     connecting: {
       label: "Conectando",
@@ -40,7 +39,6 @@ export function LiveIndicator() {
       ring: "ring-amber-500/20",
       icon: <Wifi className="h-3 w-3 text-amber-500" />,
       tone: "text-amber-500",
-      animate: "animate-pulse",
     },
     offline: {
       label: "Sem realtime",
@@ -48,7 +46,6 @@ export function LiveIndicator() {
       ring: "ring-muted-foreground/20",
       icon: <WifiOff className="h-3 w-3 text-muted-foreground" />,
       tone: "text-muted-foreground",
-      animate: "",
     },
   }[status];
 
@@ -61,10 +58,7 @@ export function LiveIndicator() {
           : undefined
       }
     >
-      <span className={`relative flex h-1.5 w-1.5 ${cfg.animate}`}>
-        <span className={`absolute inset-0 rounded-full ring-2 ${cfg.ring}`} />
-        <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
-      </span>
+      <span className={`h-1.5 w-1.5 rounded-full ring-2 ${cfg.ring} ${cfg.dot}`} />
       <span className="font-medium">{cfg.label}</span>
     </div>
   );

@@ -22,13 +22,11 @@ export function RecentEntries({ entries }: { entries: ProductionEntry[] }) {
   return (
     <ul className="divide-y divide-border overflow-hidden rounded-2xl border bg-card">
       {entries.map((e) => {
-        const product = findProduct(e.productSlug);
+        void findProduct;
         return (
           <li key={e.id} className="flex items-center gap-3 p-3 sm:p-4">
             <span
-              className={`h-12 w-1.5 shrink-0 rounded-full bg-gradient-to-b ${
-                product?.accent ?? "from-slate-400 to-slate-600"
-              }`}
+              className="h-12 w-1.5 shrink-0 rounded-full bg-emerald-500/70"
               aria-hidden
             />
             <div className="min-w-0 flex-1">

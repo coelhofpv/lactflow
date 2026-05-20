@@ -202,7 +202,7 @@ async function LinhasRanking({ period }: { period: LinhasPeriod }) {
                 </div>
                 <div className="relative h-1.5 overflow-hidden rounded-full bg-secondary">
                   <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-700 transition-all duration-700"
+                    className="absolute inset-y-0 left-0 rounded-full bg-emerald-600"
                     style={{ width: `${pctW}%` }}
                   />
                 </div>
@@ -255,7 +255,7 @@ async function TopProdutoresSemana() {
                 </div>
                 <div className="relative h-1.5 overflow-hidden rounded-full bg-secondary">
                   <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-sky-500 to-sky-700 transition-all duration-700"
+                    className="absolute inset-y-0 left-0 rounded-full bg-sky-600"
                     style={{ width: `${pctW}%` }}
                   />
                 </div>
@@ -301,7 +301,7 @@ async function MotoristasMes() {
                 </div>
                 <div className="relative h-1.5 overflow-hidden rounded-full bg-secondary">
                   <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-violet-500 to-violet-700 transition-all duration-700"
+                    className="absolute inset-y-0 left-0 rounded-full bg-violet-600"
                     style={{ width: `${pctW}%` }}
                   />
                 </div>

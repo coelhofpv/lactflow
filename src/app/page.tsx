@@ -8,10 +8,9 @@ import { cn } from "@/lib/utils";
 export default function HomePage() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
-      {/* fundo industrial: grade + glow emerald */}
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.35]" aria-hidden />
+      {/* glow/grid removidos no debug (compositor instável) */}
       <div
-        className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl"
+        className="hidden"
         aria-hidden
       />
 
@@ -38,19 +37,14 @@ export default function HomePage() {
 
       <main className="relative z-10 mx-auto max-w-6xl px-6 pb-24 pt-12 sm:pt-20">
         <section className="flex flex-col items-center text-center">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/5 px-3 py-1 text-xs font-medium text-emerald-500 backdrop-blur">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/70" />
-              <span className="relative h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            </span>
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/5 px-3 py-1 text-xs font-medium text-emerald-500">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Sistema ao vivo
           </span>
 
           <h1 className="max-w-4xl text-balance text-4xl font-semibold tracking-tight sm:text-6xl">
             <span className="text-foreground">LactFlow</span>{" "}
-            <span className="bg-gradient-to-r from-emerald-400 to-emerald-600 bg-clip-text font-light text-transparent">
-              Pulse
-            </span>
+            <span className="font-light text-emerald-500">Pulse</span>
           </h1>
           <p className="mt-3 max-w-2xl text-balance text-base font-medium text-muted-foreground sm:text-xl">
             {BRAND_TAGLINE}.

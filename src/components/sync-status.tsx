@@ -25,7 +25,7 @@ export function SyncStatus({ variant = "default" }: { variant?: "default" | "com
   const { online, pending, status, sync } = useSyncQueue();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  if (!mounted) return <div className="h-7 w-24 animate-pulse rounded-full bg-secondary/60" />;
+  if (!mounted) return <div className="h-7 w-24 rounded-full bg-secondary/60" />;
 
   const cfg = (() => {
     if (status === "syncing") {

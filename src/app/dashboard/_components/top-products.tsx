@@ -21,7 +21,7 @@ export function TopProducts({ items }: { items: TopProduct[] }) {
       ) : (
         <ul className="space-y-3">
           {items.map((p, idx) => {
-            const product = findProduct(p.slug);
+            void findProduct;
             const pct = (p.count / max) * 100;
             return (
               <li key={p.slug} className="group">
@@ -36,7 +36,7 @@ export function TopProducts({ items }: { items: TopProduct[] }) {
                 </div>
                 <div className="relative h-1.5 overflow-hidden rounded-full bg-secondary">
                   <div
-                    className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${product?.accent ?? "from-emerald-500 to-emerald-600"} transition-all duration-700`}
+                    className="absolute inset-y-0 left-0 rounded-full bg-emerald-600"
                     style={{ width: `${pct}%` }}
                   />
                 </div>

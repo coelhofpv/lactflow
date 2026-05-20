@@ -406,11 +406,11 @@ function ListSkeleton() {
     <ul className="overflow-hidden rounded-2xl border border-border bg-card">
       {Array.from({ length: 4 }).map((_, i) => (
         <li key={i} className="flex items-center gap-3 border-b border-border last:border-b-0 p-3">
-          <div className="h-9 w-9 animate-pulse rounded-full bg-secondary" />
-          <div className="flex-1 animate-pulse">
+          <div className="h-9 w-9 rounded-full bg-secondary" />
+          <div className="flex-1">
             <div className="h-3 w-3/4 rounded bg-secondary" />
           </div>
-          <div className="h-12 w-24 animate-pulse rounded-lg bg-secondary" />
+          <div className="h-12 w-24 rounded-lg bg-secondary" />
         </li>
       ))}
     </ul>

@@ -117,7 +117,7 @@ export function LoginScreen({ operators }: Props) {
       <div className="relative">
         <NumericKeypad value={pin} onChange={setPin} length={4} disabled={pending} />
         {pending && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-background/70 backdrop-blur-sm">
+          <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-background/95">
             <Loader2 className="h-7 w-7 animate-spin text-primary" />
           </div>
         )}
@@ -132,28 +132,22 @@ export function LoginScreen({ operators }: Props) {
 
 function OperatorTile({
   operator,
-  accent,
+  accent: _accent,
   onSelect,
 }: {
   operator: OperatorPublic;
   accent: string;
   onSelect: () => void;
 }) {
+  void _accent;
   const initial = operator.name.charAt(0).toUpperCase();
   return (
     <button
       type="button"
       onClick={onSelect}
-      className={`
-        group relative flex aspect-square flex-col justify-between overflow-hidden rounded-2xl
-        bg-gradient-to-br ${accent} p-4 text-left text-white shadow-lg
-        transition-all duration-150
-        active:scale-[0.97]
-        focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40
-      `}
+      className="group relative flex aspect-square flex-col justify-between overflow-hidden rounded-2xl bg-emerald-600 p-4 text-left text-white transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
     >
-      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-      <span className="relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-2xl font-bold backdrop-blur-sm">
+      <span className="relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-2xl font-bold">
         {initial}
       </span>
       <div className="relative z-10">
